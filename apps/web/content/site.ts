@@ -63,12 +63,12 @@ export const units: Unit[] = [
 /** Which bumper lights while you read which chapter about Sentient */
 export const chapters: [string, number][] = [["Sentient Chat", 0], ["Phase 3", 1], ["Arena", 3], ["Eldros", 4], ["Outcomes", 5]];
 
-/** Numbers worth a whole line on the long pages, with a few words to say what they count. Both are in Mit's own text of that chapter, and a check looks. The last word is the colour */
+/** Numbers worth a whole line on the long pages, with a few words to say what they count. Words before a | go above the number. All of it is in Mit's own text of that chapter, and a check looks. The last word is the colour */
 export const big: Record<string, [string, string, string, string][]> = {
-  sentient: [["Phase 2", "11M", "users", "rose"], ["Phase 3", "NeurIPS", "ROMA was later featured", "sky"], ["Phase 4.1", "1605", "participants globally", "grape"], ["Phase 4.2", "30%", "improvement in business-requirement adherence", "volt"]],
+  sentient: [["Phase 2", "11M", "users", "rose"], ["Phase 3", "NeurIPS", "ROMA was later featured at|", "sky"], ["Phase 4.1", "1605", "participants globally", "grape"], ["Phase 4.2", "30%", "improvement in business-requirement adherence", "volt"]],
   shopos: [["The fundraise", "$20M", "seed round", "volt"]],
-  flipkart: [["Scapic Labs", "~20%", "reduced Aircraft on Ground", "sky"], ["Flipkart", "200", "3D designers", "sky"], ["Outcomes", "40%", "increase in engagement", "volt"]],
-  depaul: [["The technical", "1.2", "seconds", "volt"], ["Results", "~25%", "improvement in participant outcomes", "sky"]],
+  flipkart: [["Scapic Labs", "~20%", "reduced Aircraft on Ground (AOG) time by|", "sky"], ["Flipkart", "200", "3D designers", "sky"], ["Outcomes", "40%", "increase in engagement", "volt"]],
+  depaul: [["The technical", "1.2", "under|seconds", "volt"], ["Results", "~25%", "improvement in participant outcomes", "sky"]],
   about: [["Scapic", "8", "engineers", "sky"], ["ShopOS", "$20M", "seed round", "volt"], ["Sentient", "1605", "participants", "grape"], ["How I think", "9+", "years of getting things right and wrong", "volt"]],
 };
 /** The part of the machine that belongs to a chapter. Most chapters have none, and that's fine */
@@ -81,20 +81,32 @@ const parts: Record<string, [string, string][]> = {
   about: [["Scapic", "arm-block-m"], ["Sentient", "arm-block-i"], ["Outside", "arm-block-t"]], // the letter the arm puts down there
 };
 export const partOf = (slug: string, text: string) => parts[slug]?.find(([q]) => text.startsWith(q))?.[1];
-/** One big moment on each long page, just above the chapter it's named after. [part, x, y, where it comes from, how much it turns on the way]. The middle is (0, 0) and y goes up, like in the games */
-type Moment = { before: string; w: number; h: number; put: [string, number, number, [number, number], number?][] };
+/** One big moment on each long page, just above the chapter it's named after. [part, x, y, where it comes from, how much it turns on the way, how it's turned when it's there, its size]. The middle is (0, 0), y goes up and a turn goes left, like in the games */
+type Moment = { before: string; w: number; h: number; put: [string, number, number, [number, number], number?, number?, number?][] };
 export const moments: Record<string, Moment> = {
-  flipkart: { before: "Outcomes", w: 760, h: 640, put: [["room-body", 0, 0, [0, 0]], ...[-2, -1, 0, 1, 2].map((c): Moment["put"][number] => ["room-wall", c * 96, 169, [0, 0]]), ["room-key", 0, -205, [0, 0]], ["room-washer", 96, -23, [360, -160], 90], ["room-fridge", 192, 25, [420, 60], 40], ["room-table", -144, -71, [-420, -120], -60], ["room-sofa", 96, -71, [260, -360], 30], ["room-shelf", -48, 73, [-420, 220], -30]] },
-  sentient: { before: "Outcomes", w: 760, h: 230, put: [["pinball-bump0", -280, 0, [-200, 90], -200], ["pinball-bump1", -140, 0, [-120, 150], 160], ["pinball-bump2", 0, 0, [0, 190], -120], ["pinball-bump3", 140, 0, [120, 150], 200], ["pinball-bump4", 280, 0, [200, 90], -160], ...[0, 1, 2, 3, 4].map((n): Moment["put"][number] => [`pinball-bump${n}-glow`, n * 140 - 280, 0, [0, 0]])] },
-  shopos: { before: "Outcomes", w: 760, h: 240, put: [["claw-shoe-blue", -290, -6, [-300, 0], -40], ["claw-shirt-red", -155, -6, [-300, 0], -40], ["claw-shoe-red", 0, 0, [0, 150], 20], ["claw-bag-red", 155, -6, [300, 0], 40], ["claw-shoe-orange", 290, -6, [300, 0], 40]] },
-  depaul: { before: "Results", w: 860, h: 440, put: [["visor-body", 0, -10, [0, -120]], ["visor-flash-glow", 0, -10, [0, -120]], ["visor-moth0", -290, 150, [-260, 160], -120], ["visor-moth1", 300, 130, [260, 200], 120], ["visor-moth0", 0, 176, [380, 60], 200]] },
-  wearableai: { before: "Core", w: 900, h: 380, put: [["specs-left", -176, 0, [-380, 60], -40], ["specs-right", 176, 0, [380, 60], 40], ["specs-body", 0, 0, [0, -160]], ["specs-left-glow", -176, 0, [0, 0]], ["specs-right-glow", 176, 0, [0, 0]]] },
-  about: { before: "How I think", w: 620, h: 220, put: [["arm-block-m", -130, 0, [-160, 130], -220], ["arm-block-i", 0, 0, [0, 170], 160], ["arm-block-t", 130, 0, [160, 130], 260]] },
+  flipkart: { before: "Outcomes", w: 760, h: 640, put: [["room-body", 0, 0, [0, 0]], ...[-2, -1, 0, 1, 2].map((c): Moment["put"][number] => ["room-wall", c * 96, 169, [0, 0]]), ["room-key", 0, -205, [0, 0]], ["room-washer", 96, -23, [200, -150], 90], ["room-fridge", 192, 25, [110, 130], 40], ["room-table", -144, -71, [-120, -110], -60], ["room-sofa", 96, -71, [110, -140], 30], ["room-shelf", -48, 73, [-110, 150], -30]] },
+  sentient: { before: "Outcomes", w: 1000, h: 900, put: [
+    ["pinball-body", 0, 0, [0, 0]], ["pinball-bump0", -84, 176, [-260, 120], -200], ["pinball-bump1", 62, 190, [230, 150], 160], ["pinball-bump2", -12, 88, [0, 240], -120],
+    ["pinball-bump3", -104, 20, [-250, -120], 200], ["pinball-bump4", 88, 30, [250, -90], -160], ["pinball-flip", -73, -273, [-220, -60], -90, -22], ["pinball-flip", 31, -273, [220, -60], 90, 202],
+    ["pinball-ball", -20, -120, [120, 300]], ["pinball-body-glow", 0, 0, [0, 0]], ["pinball-bump0-glow", -84, 176, [0, 0]], ["pinball-bump1-glow", 62, 190, [0, 0]],
+    ["pinball-bump2-glow", -12, 88, [0, 0]], ["pinball-bump3-glow", -104, 20, [0, 0]], ["pinball-bump4-glow", 88, 30, [0, 0]]] },
+  shopos: { before: "Getting", w: 900, h: 770, put: [
+    ["claw-body", 0, 0, [0, 0]], ["claw-shirt-red", -62, -154, [40, 300], 140, -17.1887, 0.72], ["claw-shoe-blue", 4, -132, [-52, 290], -140, 21.7724, 0.72], ["claw-shoe-orange", 40, -166, [64, 280], 140, -6.87549, 0.72],
+    ["claw-bag-red", 88, -128, [-76, 270], -140, 24.0642, 0.72], ["claw-shoe-red", 126, -160, [88, 260], 140, -19.4806, 0.72], ["claw-shoe-blue", 170, -136, [-100, 250], -140, 9.16732, 0.72], ["claw-shoe-orange", 206, -170, [112, 240], 140, -24.0642, 0.72],
+    ["claw-shoe-blue", -82, -212, [30, 330], 100, 0, 0.84], ["claw-shirt-red", -8, -205, [-30, 330], -100, 0, 0.84], ["claw-shoe-orange", 66, -212, [30, 330], 100, 0, 0.84], ["claw-bag-red", 200, -204, [-30, 330], -100, 0, 0.84],
+    ["claw-rope", 20, 173, [0, 60]], ["claw-trolley", 20, 228, [-120, 0]], ["claw-shoe-red", 20, 28, [0, -150], 30, 0, 1.1], ["claw-shut", 20, 98, [0, 90]],
+    ["claw-body-glow", 0, 0, [0, 0]], ["claw-shoe-red-glow", 20, 28, [0, 0], 0, 0, 1.1]] },
+  depaul: { before: "Results", w: 860, h: 440, put: [["visor-body", 0, -10, [0, -90]], ["visor-flash-glow", 0, -10, [0, 0]], ["visor-moth0", -290, 150, [-80, 40], -120], ["visor-moth1", 300, 130, [60, 60], 120], ["visor-moth0", 0, 176, [260, -40], 200]] },
+  wearableai: { before: "Core", w: 900, h: 380, put: [["specs-left", -176, 0, [-110, 30], -40], ["specs-right", 176, 0, [110, 30], 40], ["specs-body", 0, 0, [0, -110]], ["specs-left-glow", -176, 0, [0, 0]], ["specs-right-glow", 176, 0, [0, 0]]] },
+  about: { before: "How I think", w: 900, h: 720, put: [
+    ["arm-short", 0, -255, [0, 0]], ["arm-base", 0, -140, [0, 160]], ["arm-ledge", 268, 64, [120, 0]], ["arm-block-m", 192, 115, [-40, 200], -220],
+    ["arm-block-i", 268, 115, [0, 230], 160], ["arm-block-t", 344, 115, [40, 200], 260], ["arm-fore", -6, 158, [120, 120], -80, 4], ["arm-upper", -54, 48, [-160, 90], 70, 118],
+    ["arm-open", 97, 125, [60, 160], 90], ["arm-base-glow", 0, -140, [0, 0]]] },
 };
 
 export const off = {
   title: "After work", 
-  range: { title: "Counter-\u2060Strike, mostly", text: "*Ten targets, less time for each one.* The middle counts double, and blue ones are friends. A wasted shot costs you 50. Click, or use keys 1 to 8.", label: "A target range with eight holes. Space starts it, keys 1 to 8 hit the holes.", hint: "Eight out of ten gets the medal, with fewer than five wasted shots." },
+  range: { title: "Counter-\u2060Strike, mostly", text: "*Ten targets, less time for each one.* The middle counts double, and blue ones are friends. A wasted shot costs you 50. Click or tap. Keys 1 to 8 work too.", label: "A target range with eight holes. Space starts it, keys 1 to 8 hit the holes.", hint: "Eight out of ten gets the medal, with fewer than five wasted shots." },
   beat: { title: "Something is always playing", text: "*EDM, psytrance, hip-hop, techno, classic rock*, depending on the day. Press a pad to switch it on and again to make it loud. B is a second bar. Then send it to somebody.", label: "A drum machine, eight steps by three drums. Arrows move, space switches a pad on, loud and off, shift starts and stops. Left of the first pad are A and B, the two bars.", hint: "Press any pad. It starts by itself.", stop: "Yours", dial: "What's playing", share: "Copy a link to this beat", shared: "Copied. They'll get your beat." },
   arm: { title: "And a robot arm on the bench", text: "Mit built an *animatronic Pit Droid*, and is now building a *6-axis arm*. This one has two, and shows you its angles. Pick up the letters and put them on the shelf in order.", label: "A robot arm. Arrows move the hand, space grabs and lets go.", hint: "Spell Mit for the medal." },
 };

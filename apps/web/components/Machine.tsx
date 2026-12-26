@@ -34,7 +34,7 @@ export function Machine({ name, label, hint, w, h, tall, eager, className = "", 
   }, [name, tall, hint]);
   return (
     <div className={`machine ${className}`} style={{ "--ar": w / h, ...(tall && { "--ar-tall": tall.w / tall.h }), ...(share && { viewTransitionName: share }) } as React.CSSProperties}>
-      <p className="says" id={`${name}-says`} aria-live="polite"><span key={line}>{line}</span>{!!top && <b className="best">Best {top.toLocaleString("en")}{unit}</b>}</p>
+      <p className="says" id={`${name}-says`} aria-live="off"><span key={line}>{line}</span>{!!top && <b className="best">Best {top.toLocaleString("en")}{unit}</b>}</p>
       <div ref={root} className="stage" tabIndex={0} role="application" aria-label={label} aria-describedby={`${name}-says`} data-machine={name}>
         <picture>{tall && <source media={PHONE} srcSet={asset(`/toys/${name}-still-tall.webp`)} />}<img src={asset(`/toys/${name}.webp`)} alt="" draggable={false} width={w} height={h} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} /></picture>
         <canvas ref={canvas} width={2} height={2} aria-hidden />{children}
@@ -88,7 +88,7 @@ function run(name: Name, canvas: HTMLCanvasElement, root: HTMLElement, tall: boo
   };
   let away = 0; const hum = () => { clearInterval(away); away = 0; if (seen || dead() || !game?.keeps?.()) return; let was = performance.now(); away = window.setInterval(() => { if (seen || dead() || !game?.keeps?.()) return hum(); const t = performance.now(), dt = Math.min(0.2, (t - was) / 1000); was = t; if (!document.hidden) game.step(dt, w); }, 24); }; // the music goes on while you read something else
   const wake = () => { if (ready && seen && !raf && !dead()) { last = 0; raf = requestAnimationFrame(tick); } };
-  const mine = () => { if (w.mine) return; w.mine = true; root.dataset.mine = ""; game?.mine?.(w); }; // from now on it makes noise and gives medals
+  const mine = () => { if (w.mine) return; w.mine = true; root.dataset.mine = ""; root.parentElement?.querySelectorAll("[aria-live]").forEach((e) => e.setAttribute("aria-live", "polite")); game?.mine?.(w); }; // from now on it makes noise and gives medals
   const maybe = () => { if (ready && shown && !w.calm && !w.mine) later(() => { if (!w.mine) game?.demo?.(w); }, 500); };
 
   const measure = () => { const q = Math.min(2.2 * W, Math.round(root.clientWidth * Math.min(devicePixelRatio || 1, 2.5))); if (q > 2 && q !== canvas.width) { canvas.width = q; canvas.height = Math.round((q * H) / W); } paint(); };

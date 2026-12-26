@@ -7,9 +7,9 @@ import { BASE } from "@/lib/asset";
 import { sounds } from "@/lib/sounds";
 import "./globals.css";
 
-const display = localFont({ src: "./fonts/tektur.woff2", variable: "--display", weight: "400 900", display: "swap", declarations: [{ prop: "font-stretch", value: "75% 100%" }] });
-const reading = localFont({ src: [{ path: "./fonts/chakra-400.woff2", weight: "400" }, { path: "./fonts/chakra-500.woff2", weight: "500" }, { path: "./fonts/chakra-600.woff2", weight: "600" }], variable: "--reading", display: "swap" });
-const pixel = localFont({ src: "./fonts/jersey.woff2", variable: "--pixel", weight: "400", display: "swap" });
+const display = localFont({ src: "./fonts/tektur.woff2", variable: "--display", weight: "400 900", display: "swap", fallback: ["display Local"], declarations: [{ prop: "font-stretch", value: "75% 100%" }] });
+const reading = localFont({ src: [{ path: "./fonts/chakra-400.woff2", weight: "400" }, { path: "./fonts/chakra-500.woff2", weight: "500" }, { path: "./fonts/chakra-600.woff2", weight: "600" }], variable: "--reading", display: "swap", fallback: ["reading Local"] });
+const pixel = localFont({ src: "./fonts/jersey.woff2", variable: "--pixel", weight: "400", display: "swap", fallback: ["pixel Local"] });
 const home = process.env.NEXT_PUBLIC_URL || site.url; // until mitdave.com moves, the share picture comes from wherever the site is
 
 export const metadata: Metadata = {

@@ -31,22 +31,22 @@ export function Hud() {
     }, o);
     addEventListener("keydown", (e) => { step = e.code === CODE[step] ? step + 1 : e.code === CODE[0] ? 1 : 0; if (step === CODE.length) { step = 0; setFresh("all"); hush(words.code, 5200); play("win" as "tick"); dispatchEvent(new Event("code")); } }, o);
     addEventListener("pointerdown", (e) => { if (!(e.target as Element).closest?.(".hud")) setOpen(false); }, o);
-    const wheel = el.querySelector("span")!; let held = false; wheel.addEventListener("pointerdown", (e) => { held = true; wheel.setPointerCapture(e.pointerId); e.preventDefault(); }, { signal: off.signal }); wheel.addEventListener("pointermove", (e) => { if (held) scrollTo({ top: ((e.clientX - 30) / (wheel.parentElement!.clientWidth || 1)) * most(), behavior: "instant" }); }, o); for (const n of ["pointerup", "pointercancel"] as const) wheel.addEventListener(n, () => { held = false; }, o);
+    const wheel = el.querySelector("span")!; let held = false; wheel.addEventListener("pointerdown", (e) => { held = true; wheel.setPointerCapture(e.pointerId); e.preventDefault(); }, { signal: off.signal }); wheel.addEventListener("pointermove", (e) => { if (held) scrollTo({ top: ((e.clientX - wheel.parentElement!.getBoundingClientRect().left) / (wheel.parentElement!.clientWidth || 1)) * most(), behavior: "instant" }); }, o); for (const n of ["pointerup", "pointercancel"] as const) wheel.addEventListener(n, () => { held = false; }, o);
     return () => { off.abort(); cancelAnimationFrame(raf); clearTimeout(t); };
   }, []);
   const done = medals.length === GAMES.length;
   return (
     <>
-      <div ref={car} className="road" aria-hidden><div>{GAMES.map((g) => <i key={g} data-won={medals.includes(g) ? "" : undefined}><img src={asset(`/toys/medal-${g}${medals.includes(g) ? "" : "0"}.webp`)} alt="" width={84} height={84} /></i>)}<span><b><img src={asset("/toys/car-plain.webp")} alt="" width={82} height={104} draggable={false} /></b></span></div></div>
+      <div ref={car} className="road" aria-hidden><div>{GAMES.map((g) => <i key={g} data-won={medals.includes(g) ? "" : undefined}><img src={asset(`/toys/medal-${g}${medals.includes(g) ? "" : "0"}.webp`)} alt="" width={84} height={84} /></i>)}<span><b><img src={asset("/toys/car-plain.webp")} alt="" width={73} height={124} draggable={false} /></b></span></div></div>
       <nav ref={box} className="hud" aria-label={words.hud.label} data-open={open || fresh ? "" : undefined} data-user={open ? "" : undefined} data-fresh={fresh || undefined} onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}>
         <p className="hud-note" role="status" data-up={up ? "" : undefined}>{note}</p>
         {gate && <button type="button" className="gate" data-sound="none" onClick={() => { setGate(false); document.getElementById("pocket")?.scrollIntoView(); ask("pocket", "level:6"); document.querySelector<HTMLElement>('[data-machine="pocket"]')?.focus({ preventScroll: true }); }}><small>{ending.done}</small>{ending.open}</button>}
+        <button type="button" className="count" aria-expanded={open} onClick={() => setOpen(!open)}><span className="here">{here ? words.names[here as Medal] : "Medals"}</span><b>{medals.length}/10</b><span className="sr">{words.hud.open}</span></button>
         <ul>{GAMES.map((g, i) => (
           <li key={g} style={{ "--i": i } as React.CSSProperties}><a data-game={g} href={`${BASE}/#${g}`} aria-label={`${words.names[g]}, ${medals.includes(g) ? words.hud.won : words.hud.none}`} aria-current={here === g ? "true" : undefined} data-won={medals.includes(g) ? "" : undefined} data-fresh={fresh === g ? "" : undefined} onClick={() => setOpen(false)}>
             <img src={asset(`/toys/medal-${g}${medals.includes(g) ? "" : "0"}.webp`)} alt="" width={84} height={84} /><span className="tip" aria-hidden>{words.names[g]}</span></a></li>
         ))}{done && <li><button type="button" className="again" onClick={forget}>{words.hud.again}</button></li>}</ul>
         {loud && <button type="button" className="loud" data-sound="none" onClick={() => ask("beat", "stop")} aria-label={words.hud.stop}><i /><i /><i /></button>}
-        <button type="button" className="count" aria-expanded={open} aria-label={words.hud.open} onClick={() => setOpen(!open)}><span className="here">{here ? words.names[here as Medal] : "Medals"}</span><b>{medals.length}/10</b></button>
       </nav>
     </>
   );

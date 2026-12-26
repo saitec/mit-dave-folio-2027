@@ -44,7 +44,7 @@ export const visor: Make = (io) => {
     down() { press(); },
     key(k, on) { if (k !== "go") return; if (on) press(); return true; },
     demo() { flash.hit(1.3); io.shake(2); },
-    ask(what) { if (what.startsWith("look:") && state === "idle" && !tries.length) { let s = ""; for (const q of what.slice(5).toUpperCase().replace(/[^A-Z0-9 ]/g, "").split(" ")) if (wide(`${s} ${q}`) < 52) s = `${s} ${q}`.trim(); else break; face = s || "NEXT"; mood = NEON.blue; flash.hit(0.7); } }, // it reads the headings with you
+    ask(what) { if (what.startsWith("look:") && state === "idle" && !tries.length) { const all = what.slice(5).toUpperCase().replace(/[^A-Z0-9 ]/g, ""); face = wide(all) < 52 ? all : all.split(" ").find((q) => !/^(THE|THIS|WHY|WHAT|I|ID|DO|TO|ME|MY)$/.test(q) && wide(q) < 52) ?? "NEXT"; mood = NEON.blue; flash.hit(0.7); } }, // it reads the headings with you
     p: () => `${state} tries${tries.length} ${face}`,
   };
 };

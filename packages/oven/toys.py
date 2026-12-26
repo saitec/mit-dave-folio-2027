@@ -335,7 +335,7 @@ def drums2():
     for k in range(5): t = math.radians((k - 2) * 45); loft("mark", rrect(4.4, 12, 2) @ np.array([[math.cos(t), -math.sin(t)], [math.sin(t), math.cos(t)]]), [(0, 0), (0, 3), (.8, 4)], cream(), (TD[0] + 65 * math.sin(t), TD[1] + 65 * math.cos(t)), 5)
     for x, y in TK: loft('knobseat', disc(34), [(0, 0), (0, 4), (1, 5)], cream(), (x, y), 5)
     for x, y in TB: loft('keyseat', rrect(66, 66, 15), [(0, 0), (0, 4), (1, 5)], cream(), (x, y), 5)
-    for i in range(5): wire([(-60 + i * 24, -238), (-64 + i * 26, -256 - i * 2), (-50 + i * 22, -272), (-44 + i * 20, -282)], [copper(), hot()][i % 2], 1.8, 9)
+    for i, (a, b, y) in enumerate(((-196, -210, -284), (-120, -134, -284), (-26, -44, -282), (20, 40, -282), (146, 168, -262))): wire([(a, -206), (a, -226), (b, y + 26), (b, y - 4)], [copper(), hot()][i % 2], 2.2, 9) # one from the pads to each thing you turn or press
     grille(9, 2, 12, 3.4, (-2, -384))
     for x, y in ((-242, 392), (242, 392), (-242, -392), (242, -392)): screw(x, y, 12, 5)
 bake('beat', 'tall', 560, 860, drums2, 44, glow=True)
@@ -369,6 +369,10 @@ def ledge():
     for i in range(3): loft('dent', rrect(58, 9, 3), [(0, 0), (0, 5), (1, 6)], cream(), ((i - 1) * 76, 0), 5)
 bake('arm', 'ledge', 250, 40, ledge, 34, glow=True); note('arm', upper=UP, fore=FORE, hub=[0, 86])
 
+def clock():
+    for x in (-74, 74): loft('post', rrect(12, 44, 4), [(0, 0), (0, 10), (2, 12)], steel(), (x, 34), 4)
+    shell(rr(226, 66, 16, 0, 0), .4, 'cart', .5, 30, 5, step=.35); loft('counter', rrect(204, 46, 10), [(0, 0), (0, 10), (3, 13), (6, 10), (7, 5)], black(), (0, 0), 20)
+bake('arm', 'clock', 226, 110, clock, 30, glow=True)
 def bench():
     """Something to stand on: a thick top, two drawers, a rail with tools on it"""
     shell(rr(1106, 74, 16, 0, 0), .5, 'cart', .5, 40, 5, step=.6); loft('top', rrect(1116, 15, 5), [(0, 0), (0, 8), (2, 10)], cream(), (0, 36), 38)
@@ -416,14 +420,42 @@ def big(down):
     return build
 for d in (0, 1): bake('hello', 'down' if d else 'up', 300, 300, big(d), 70, glow=True)
 
-# ------------------------------------------------------------ The scroll marker: a little car in a glass tube
+# ------------------------------------------------------------ The scroll marker: a grey Tesla Model 3, the one from before 2024, seen from above. No badge on it
+CAR = 250; CW = 49 # nose at the bottom, 250 long and 98 wide. The page shows it at a third
 def car():
-    body = paint('body', (.03, .72, .22), .28); loft("hull", rrect(29, 58, 12), [(0, 0), (0, 5), (1.2, 9), (4, 12), (8, 13)], body, (0, 0), 4)
+    ease = lambda v: v * v * (3 - 2 * v); Y = lambda t: (t - .5) * CAR; both = lambda p: [(-x * CW, Y(t)) for x, t in p] + [(x * CW, Y(t)) for x, t in reversed(p)]
+    side = np.array(smooth([(0, 0), (.42, .002), (.70, .022), (.86, .075), (.95, .15), (.985, .25), (.97, .40), (.975, .60), (1., .76), (.97, .87), (.88, .945), (.72, .985), (.40, 1), (0, 1)], 24)); order = np.argsort(side[:, 1]); half = lambda t: np.interp(t, side[order, 1], side[order, 0]) * CW
+    from scipy.interpolate import PchipInterpolator as line_; belt = line_([0, .02, .06, .14, .27, .5, .8, .93, .98, 1], [11, 17, 22, 27, 32, 34, 36, 37, 34, 27]); roof_ = line_([.255, .30, .36, .42, .48, .56, .64, .72, .80, .87, .90], [0, 7, 15, 21, 24, 25, 23.5, 19, 11, 2.5, 0]); roof = lambda t: roof_(np.clip(t, .255, .90))
+    def top(x, y):
+        t = np.clip(y / CAR + .5, 0, 1); w = np.maximum(half(t), 1); s = np.clip(np.abs(x) / w, 0, 1); z = belt(t) * (1 - s ** 7) ** .42
+        z = z + roof(t) * ease(np.clip((.90 - s) / .34, 0, 1)); hood = np.clip((t - .05) / .06, 0, 1) * np.clip((.29 - t) / .05, 0, 1)
+        z = z - 1.9 * hood * np.exp(-((s - (.60 + .5 * (t - .1))) / .07) ** 2) # two creases run down the bonnet
+        return z + 2.2 * np.exp(-((s - .86) / .10) ** 2) * (np.exp(-((t - .185) / .06) ** 2) + np.exp(-((t - .80) / .065) ** 2)) # and it's wider over the wheels
+    paint_ = mat('midnight', Base_Color=(.20, .215, .235), Metallic=.62, Roughness=.30, Coat_Weight=1., Coat_Roughness=.05); glass = mat('tint', Base_Color=(.006, .008, .011), Roughness=.32, Specular_IOR_Level=.22, Coat_Weight=.10, Coat_Roughness=.12); trim = black()
+    front = Polygon(smooth(both([(0, .268), (.45, .276), (.70, .300), (.635, .40), (.59, .44), (.55, .458), (.3, .460), (0, .460)]), 10)).buffer(0); mid = Polygon(both([(.58, .468), (.575, .60)])).buffer(1.5); back = Polygon(smooth(both([(0, .616), (.3, .616), (.54, .618), (.585, .64), (.60, .70), (.595, .78), (.52, .845), (.3, .866), (0, .872)]), 10)).buffer(0)
+    windows = [Polygon(smooth([(s * x * CW, Y(t)) for x, t in [(.80, .345), (.70, .43), (.665, .52), (.665, .62), (.69, .70), (.765, .745), (.80, .66), (.815, .50), (.80, .345)]], 10)).buffer(0) for s in (-1, 1)]
+    from shapely import contains_xy
+    dark = unary_union([front, mid, back, *windows]); N, M = 420, 200; V = []; F = {0: [], 1: []}
+    for a in range(N + 1):
+        y = Y(.0015 + .997 * a / N); w = half(y / CAR + .5)
+        for b in range(M + 1): u = math.sin((b / M - .5) * math.pi) * .999; V.append((u * w, y))
+    V = np.array(V); Z = top(V[:, 0], V[:, 1]) + 3
+    c = lambda a, b: a * (M + 1) + b
+    quads = [(c(a, b), c(a, b + 1), c(a + 1, b + 1), c(a + 1, b)) for a in range(N) for b in range(M)]; mid_ = V[np.array(quads)].mean(1); inside = contains_xy(dark, mid_[:, 0], mid_[:, 1])
+    for q, d in zip(quads, inside): F[int(d)].append(q)
+    for k, m in ((0, paint_), (1, glass)): obj('car', np.column_stack([V, Z]) * .01, F[k], m, 60)
+    def seam(p, r=.55, m=None): p = np.array(smooth(p, 16)); return tube('seam', np.column_stack([p, top(p[:, 0], p[:, 1]) + 3.05]), r, m or trim)
+    seam(both([(.80, .085), (.86, .16), (.80, .262)])[:3]); seam([(x * CW, Y(t)) for x, t in [(.80, .085), (.86, .16), (.80, .262)]]); seam([(x * CW, Y(t)) for x, t in [(-.80, .085), (-.5, .052), (0, .044), (.5, .052), (.80, .085)]]) # the bonnet
+    seam([(x * CW, Y(t)) for x, t in [(-.62, .868), (-.72, .935), (-.5, .962), (0, .968), (.5, .962), (.72, .935), (.62, .868)]]) # the boot
     for s in (-1, 1):
-        for y in (-18, 18): loft('tyre', rrect(6.4, 14, 2.6), [(0, 0), (0, 11), (1, 12.4)], black(), (s * 15.2, y), 1)
-        dome(Point(s * 9.4, -25.5).buffer(3.4), 4, lamp(120, (1, .96, .8), (1, .97, .85)), z=11, r=2); loft('tail', rrect(7, 2.6, 1), [(0, 0), (0, 2)], hot(), (s * 8.6, 27), 12)
-    loft("cab", rrect(22, 29, 8), [(0, 0), (0, 5), (3, 11), (6, 12)], black(), (0, 3), 14); loft("roof", rrect(14, 15, 5), [(0, 0), (0, 2), (1, 3)], body, (0, 4), 25.4); loft('stripe', rrect(4, 12, 1), [(0, 0), (0, 1)], white(), (0, -20), 16.6)
-bake('car', 'plain', 38, 60, car, 22)
+        P = lambda p: [(s * x * CW, Y(t)) for x, t in p]
+        for t in (.325, .525, .735): seam(P([(.83, t), (.90, t + .004), (.95, t + .006)]), .5)
+        for t in (.49, .69): seam(P([(.885, t - .022), (.888, t + .012)]), .9, steel()) # handles, flat in the door
+        lampbox = Polygon(smooth(P([(.46, .034), (.70, .046), (.86, .10), (.90, .172), (.80, .135), (.62, .078), (.46, .034)]), 10)).buffer(0); cutout(lampbox, 30, mat('lens', Base_Color=(.42, .44, .47), Roughness=.12, Metallic=.5, Coat_Weight=1.), (0, 0), 1.5, .8); q = np.array(smooth(P([(.56, .050), (.71, .064), (.82, .105), (.862, .150)]), 16)); tube('eye', np.column_stack([q, np.full(len(q), 32.)]), 2.1, lamp(60, (1, .97, .88), (.98, .98, .97)))
+        rear = Polygon(smooth(P([(.93, .885), (.86, .945), (.70, .982), (.50, .988), (.62, .965), (.80, .925), (.93, .885)]), 10)).buffer(.6); cutout(rear, 34, paint('tail', (.62, .012, .012), .18), (0, 0), 3.5, .8)
+        mirror = Polygon(smooth(P([(.93, .318), (1.10, .322), (1.20, .336), (1.19, .352), (1.05, .356), (.93, .346)]), 10)).buffer(.6); puff(mirror, [(0, 0), (0, 4), (1.5, 7), (3, 8)], paint_, (0, 0), 30)
+        for t in (.185, .80): loft('tyre', rrect(9, 34, 4), [(0, 0), (0, 16), (2, 18)], black(), (s * CW * .895, Y(t)), 1)
+bake('car', 'plain', 118, 256, car, 40)
 
 # ------------------------------------------------------------ Ten medals, one for each machine
 line = lambda p, r=2.4: LineString(p).buffer(r, 12); dot = lambda x, y, r: Point(x, y).buffer(r, 24)

@@ -30,14 +30,14 @@ Open the address it prints. Save a file and the page changes by itself.
 | Visor | Press on green three times, under 400 milliseconds on average. Then be the coach: four presses against its 1,200 | The VR coach at DePaul |
 | Room | Fit five pieces of furniture on fifteen squares, in three different flats | 3D and AR shopping at Scapic and Flipkart |
 | Specs | Listen to two lenses, then repeat it. With the medal you get today's tune, the same for everybody, and some of it backwards | WearableAI |
-| Range | Hit eight targets out of ten without wasting five shots. Leave the blue ones | Counter-Strike |
+| Range | Hit eight targets out of ten without wasting five shots. Leave the blue ones. Every good round makes the next one quicker | Counter-Strike |
 | Arm | Pick up three letters and spell Mit. Then Tim, then Mit, against a clock that gets shorter | The robot arm on Mit's bench |
 | Beat | Build a drum loop of one or two bars, and send it to somebody as a link. The big dial has four kinds of music, and remembers yours | The music that's always on |
 | Die | Throw it until all six sides came up, or call a side first | Six things Mit believes |
 
 Playing also lights up the facts beside a machine. You can read them all without playing.
 
-Finish a game and a medal flies out of the machine into the strip along the bottom. A small car drives along that strip as you scroll, and you can drag it to get anywhere. On the long pages the machine at the top comes along beside the text, and follows what you're reading: pinball lights a bumper, the room gets one more piece with every chapter, the claw fills an order. The big numbers there come out of Mit's own text. On a phone a bar at the top does that job, and opens the list of chapters. Medals and best scores stay in your own browser.
+Finish a game and a medal flies out of the machine into the strip along the bottom. A small grey Model 3 drives along that strip as you scroll, and you can drag it to get anywhere. On the long pages the machine at the top comes along beside the text, and follows what you're reading: pinball lights a bumper, the room gets one more piece with every chapter, the claw fills an order. The big numbers there come out of Mit's own text. On a phone a bar at the top does that job, and opens the list of chapters. Medals and best scores stay in your own browser.
 
 Win all ten and a seventh cartridge opens in the handheld. There's an older way in too, and people who had a console in the eighties will find it.
 

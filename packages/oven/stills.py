@@ -23,7 +23,7 @@ def rest(t, tall_=False):
     if t == 'toggle': x = I['at'][0]; return [('body', 0, 0), ('spring', (x + 27 + I['end']) / 2, 0), ('knob', x, 0)]
     if t == 'arm':
         import math; OX = 0 if tall_ else 170; a, b = math.radians(118), math.radians(4); u, f = I['upper'], I['fore']; hy = -190 + I['hub'][1]; ex, ey = u * math.cos(a), hy + u * math.sin(a)
-        L = [('short' if tall_ else 'bench', -OX, -305), ('base', 0, -190), *[(f'block-{c}', x, -231) for c, x in zip('mit', (-250, -340, -160))], ('ledge', 268, 14), ('fore', ex + f / 2 * math.cos(b), ey + f / 2 * math.sin(b), 4), ('upper', ex / 2, (hy + ey) / 2, 118), ('open', ex + f * math.cos(b), ey + f * math.sin(b) - 40)]; return [(n, x + OX, *q) for n, x, *q in L]
+        L = [('short' if tall_ else 'bench', -OX, -305), ('base', 0, -190), *[(f'block-{c}', x, -231) for c, x in zip('mit', (-250, -340, -160))], ('clock', 268, -58), ('ledge', 268, 14), ('fore', ex + f / 2 * math.cos(b), ey + f / 2 * math.sin(b), 4), ('upper', ex / 2, (hy + ey) / 2, 118), ('open', ex + f * math.cos(b), ey + f * math.sin(b) - 40)]; return [(n, x + OX, *q) for n, x, *q in L]
     return []
 def put(t, parts, K, W, H, glow=False):
     if t == 'pinball': parts = [(l, x, y - 70, *a) for l, x, y, *a in parts] # the display sits over the table

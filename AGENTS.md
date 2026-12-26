@@ -22,7 +22,7 @@ A static Next.js site about a real person: ten playable machines and five case s
 
 - Invent anything about Mit: numbers, dates, quotes, employers. Lines in "I" have to be Mit's own
 - Edit `old.json` unless Mit asked
-- Use company logos, real product designs or characters from other games
+- Use company logos, real product designs or characters from other games. The one exception is the car on the bottom strip: Sai asked for a grey Tesla Model 3 from before 2024. It has no badge, and it stays that way
 - Add a tracker, a cookie, a form or a package without asking
 - Force-push `main`, or weaken a check to make it pass
 
@@ -40,6 +40,7 @@ A static Next.js site about a real person: ten playable machines and five case s
 - A machine shows itself off once. Until somebody touches it `w.mine` is false: no sound, no medal. Don't call `play()` in a game, use `io.sound`
 - Text in `site.ts` is quiet with loud facts: `*this*` is loud, `[pinball]` puts a small machine in the line. `components/Rich.tsx` draws it, `stills.py` makes the small pictures
 - Long pages: `big` in `site.ts` puts a huge number and a few words on a chapter, and `parts` gives it a piece of the machine. Both are CSS (`data-big`, `data-note`), so Mit's words stay word for word. Both have to be in that chapter's own text, and a check looks
+- In a `big` note, what comes before a `|` goes above the number: `under|seconds`
 - `moments` in `site.ts` is the one big picture on each long page: baked parts that come together as you scroll. In a browser without scroll timelines they're simply together
 - An `ask` that ends in `:stay` is a chapter talking to the machine beside it: the room gets a piece per chapter, the claw an order per third. It stops for good once somebody touches the machine
 - Winning mustn't push a machine. `.says` keeps room for the longest line

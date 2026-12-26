@@ -24,7 +24,7 @@ export type IO = {
   /** Bits fly, a ring spreads, a number jumps out, the case gets a knock, time holds its breath. None of it with less motion, except the number */
   burst(x: number, y: number, n: number, col: string | string[], o?: Burst): void; ring(x: number, y: number, r: number, col: string): void;
   pop(x: number, y: number, text: string, col?: string, size?: number): void; shake(px: number, angle?: number): void; freeze(ms: number): void;
-  /** Keep the best result. `low` when less is better. True if this one is a record */ best(n: number, low?: boolean): boolean; record(): number | undefined;
+  /** Keep the best result. `low` when less is better. True if this one is a record */ best(n: number, low?: boolean, slot?: number): boolean; record(): number | undefined; /** Somebody already has this medal */ won(): boolean;
   tall: boolean; /** There is more room to the sides than usual */ wide: boolean;
 };
 export type Game = {

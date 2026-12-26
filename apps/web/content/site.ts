@@ -1,10 +1,11 @@
 /**
  * Every word on the front page. Lines marked `said` are Mit's own, copied from mitdave.com as it was in December 2026.
  * Don't write new ones for Mit. Facts come from the same place. The case studies are in old.json, word for word.
+ * The big line at the top, "Staff AI Engineer" and the line on the Work page come from the front page and Work page of that same old site.
  */
 export const site = {
   name: "Mit Dave", url: "https://mitdave.com", title: "Mit Dave",
-  description: "Mit Dave builds intelligent systems that feel natural to use. Nine years of AI, XR and human-centered design, as ten small machines you can play.",
+  description: "Mit Dave builds intelligent systems that feel natural to use. More than nine years of AI, XR and human-centered design, as ten small machines you can play.",
   email: "mitdave95@gmail.com", linkedin: "https://www.linkedin.com/in/mitdave95/", calendar: "https://calendly.com/mitdave95/30min",
 };
 
@@ -13,14 +14,14 @@ export const words = { next: "Next flat",
   hud: { label: "The ten machines", open: "Show all ten machines", won: "medal won", none: "no medal yet", again: "Start over", stop: "Stop the beat" },
   code: "That code still works. The seventh cartridge is open.",
   names: { pocket: "Pocket", pinball: "Pinball", claw: "Claw", visor: "Visor", room: "Room", specs: "Specs", range: "Range", beat: "Beat", arm: "Arm", die: "Die" },
-  medals: { pocket: "Medal for nine years in one go", pinball: "Medal for hitting all five", claw: "Medal for exactly right", visor: "Medal for beating the coach", room: "Medal for fitting it all in", specs: "Medal for listening", range: "Medal for good aim", beat: "Medal for two whole bars", arm: "Medal for spelling Mit", die: "Medal for hearing it all" },
+  medals: { pocket: "Medal for all six in one go", pinball: "Medal for hitting all five", claw: "Medal for exactly right", visor: "Medal for beating the coach", room: "Medal for fitting it all in", specs: "Medal for listening", range: "Medal for good aim", beat: "Medal for two whole bars", arm: "Medal for spelling Mit", die: "Medal for hearing it all" },
 };
 
 export const hero = {
   title: "I build intelligent systems that feel natural to use.",
-  lede: "Mit is a Staff AI Engineer at Sentient. Before that: AR, VR, shopping, glasses and a lot of games. So this site is ten machines, and all of them work.",
+  lede: "Mit is a *Staff AI Engineer* at *Sentient* [pinball]. Before that: *AR* [room], *VR* [visor] and *shopping* [claw]. On the side: *glasses* [specs] and *a lot of games*. So this site is *ten machines*, and all of them work.",
   label: "A see-through handheld console with a small game about Mit's career. Left and right to walk, space to jump.",
-  hint: "Six levels, one for each place Mit has worked or studied. Press the green button.",
+  hint: "Six levels, from a student project to now. Press the green button.",
   keys: [["←", "→"], "walk", ["space"], "jump", ["shift"], "run"] as (string | string[])[],
   rack: "Or put in a cartridge", carts: [["Surat", "2015"], ["New Delhi", "XR"], ["Scapic", "2018"], ["DePaul", "2021"], ["ShopOS", "2024"], ["Sentient", "Now"]] as [string, string][],
   seventh: "Seventh cartridge", locked: "Win all ten medals to open the seventh.", open: "The seventh is open.",
@@ -33,40 +34,69 @@ export const sheet: [string, string][] = [
 type Unit = { name: "pinball" | "claw" | "visor" | "room" | "specs"; place: string; when: string; role: string; title: string; how: string; said: string; facts: [string, string, string][]; slug: string; more: string; unit?: string; label: string; hint: string; w: number; h: number; buttons?: [string, string][] };
 export const units: Unit[] = [
   { name: "pinball", place: "Sentient", when: "Now", role: "Staff AI Engineer", w: 600, h: 1000, slug: "sentient", more: "Read about Sentient",
-    unit: " points", title: "Lose a ball and the table gets better.", how: "Hold to pull the plunger, let go to shoot. Left and right work the flippers. Every ball you lose, the table fixes one thing about itself.",
+    unit: " points", title: "Lose a ball and the table gets better.", how: "Hold to pull the plunger, let go to shoot. Left and right work the flippers. *Every ball you lose, the table fixes one thing about itself.*",
     said: "The real challenge in self-evolving AI systems is not theatrics. It is disciplined iteration.",
     facts: [["Sentient Chat", "11M", "users, until Mit's team chose to end it in December 2025. Its search outperformed Perplexity and ChatGPT on FRAMES"], ["ROMA", "NeurIPS", "featured there in 2025"], ["EvoSkills", "Evolves", "agents that keep improving their own skills"], ["Arena", "1605", "participants in Cohort 0"], ["Eldros", "30%", "better requirement adherence for a leading bank in India"]],
     label: "A pinball table. Hold space to pull the plunger. Left and right arrows are the flippers.", hint: "Hit all five bumpers, and let the table learn something. That's the medal." },
   { name: "claw", place: "ShopOS", when: "2024", role: "Founding engineer", w: 680, h: 760, slug: "shopos", more: "Read about ShopOS",
-    title: "Close doesn't count here.", how: "The order is on the wall. Five things look alike and one matches. Grab it by the middle, or it slips.",
+    title: "Close doesn't count here.", how: "The order is on the wall. *Five things look alike and one matches.* Grab it by the middle, or it slips.",
     said: "For commerce use cases, \u201calmost right\u201d is wrong.",
     facts: [["Built", "Image, video and workflow pipelines, from zero", ""], ["For", "Shein, Reliance, Myntra, Ajio, BabyShop, Campus Sutra, Celio", ""], ["Now", "Still advises on product and hiring", ""], ["Then", "$20M", "seed round for the company"]],
     label: "A claw machine. Left and right arrows move the claw, space drops it.", hint: "Order 1 of 3: one red shoe." },
   { name: "visor", place: "DePaul University", when: "2021 to 2024", role: "Master's in HCI", w: 800, h: 400, slug: "depaul", more: "Read about the VR coach",
-    title: "Are you faster than the coach?", how: "Mit's VR coach listened to a student, thought, and answered in under 1.2 seconds. Press, wait for the green, press again.",
+    title: "Are you faster than the coach?", how: "Mit's VR coach listened to a student, thought, and answered in *under 1.2 seconds*. Press, wait for the green, press again.",
     said: "HCI is not a cosmetic layer on top of intelligence. It is part of what makes intelligence usable.",
     facts: [["The loop", "4 steps", "speech, text, LLM, then voice and face"], ["Helped most", "Non-native", "English speakers"], ["Answered in", "Under 1.2 s", "all four steps"], ["People improved", "About 25%", ""]],
     label: "A headset that tests your reaction time. Press space, wait for the green light, press space again.", unit: " ms", hint: "Three in a row, under 400 ms on average, gets the medal. It may try to trick you." },
-  { name: "room", place: "Scapic and Flipkart", when: "2018 to 2021", role: "Founding engineer, then led 8", w: 760, h: 860, slug: "flipkart", more: "Read about Scapic and Flipkart",
-    title: "Will the sofa fit?", unit: " seconds", how: "Mit put 3D furniture and fridges in people's homes before they paid for the real ones. Drag all five in. There's no spare floor.",
+  { name: "room", place: "Scapic and Flipkart", when: "2018 to 2021", role: "Founding engineer, then led 8", w: 760, h: 920, slug: "flipkart", more: "Read about Scapic and Flipkart",
+    title: "Will the sofa fit?", unit: " seconds", how: "Mit put *3D furniture and fridges in people's homes* before they paid for the real ones. Drag all five in. There's no spare floor.",
     said: "New interfaces do not win because they are novel. They win when they reduce uncertainty.",
     facts: [["3D designers", "About 200", "in the pipeline"], ["Returns", "10%", "fewer"], ["Engagement", "40%", "higher"], ["Airbus", "About 20%", "less Aircraft on Ground time"], ["Sales", "30%", "more"]],
     label: "A room of fifteen squares and five pieces of furniture. Space picks up a piece, arrows move it, space puts it down.", hint: "Fifteen squares, five pieces.", buttons: [["Empty the room", "clear"]] },
   { name: "specs", place: "WearableAI", when: "Side project", role: "Built alone", w: 820, h: 340, slug: "wearableai", more: "Read about WearableAI",
-    title: "It talks. You talk back.", how: "WearableAI puts the model you like in your glasses, your phone and your car. Listen to the two lenses, then repeat what they said. After five it starts using both at once.",
+    title: "It talks. You talk back.", how: "WearableAI puts the model you like in *your glasses, your phone and your car*. Listen to the two lenses, then repeat what they said. After five it starts using both at once.",
     said: "What does AI feel like when it's no longer trapped behind a keyboard or a screen?",
     facts: [["Runs on", "Ray-Ban Meta, iPhone, CarPlay", ""], ["Works with", "ChatGPT, Gemini, Grok, local LLMs", ""], ["Server", "None", ""], ["Try it", "It's on TestFlight", "https://testflight.apple.com/join/2z59tp7x"]],
     label: "A pair of glasses that plays a tune on two lenses. Repeat it with the left and right arrows, and up for both.", unit: " in a row", hint: "Press a lens to start. Five in a row gets the medal." },
 ];
 
 /** Which bumper lights while you read which chapter about Sentient */
-export const chapters: [string, number][] = [["Sentient Chat", 0], ["Phase 3", 1], ["Arena", 3], ["Eldros", 4]];
+export const chapters: [string, number][] = [["Sentient Chat", 0], ["Phase 3", 1], ["Arena", 3], ["Eldros", 4], ["Outcomes", 5]];
+
+/** Numbers worth a whole line on the long pages, with a few words to say what they count. Both are in Mit's own text of that chapter, and a check looks. The last word is the colour */
+export const big: Record<string, [string, string, string, string][]> = {
+  sentient: [["Phase 2", "11M", "users", "rose"], ["Phase 3", "NeurIPS", "ROMA was later featured", "sky"], ["Phase 4.1", "1605", "participants globally", "grape"], ["Phase 4.2", "30%", "improvement in business-requirement adherence", "volt"]],
+  shopos: [["The fundraise", "$20M", "seed round", "volt"]],
+  flipkart: [["Scapic Labs", "~20%", "reduced Aircraft on Ground", "sky"], ["Flipkart", "200", "3D designers", "sky"], ["Outcomes", "40%", "increase in engagement", "volt"]],
+  depaul: [["The technical", "1.2", "seconds", "volt"], ["Results", "~25%", "improvement in participant outcomes", "sky"]],
+  about: [["Scapic", "8", "engineers", "sky"], ["ShopOS", "$20M", "seed round", "volt"], ["Sentient", "1605", "participants", "grape"], ["How I think", "9+", "years of getting things right and wrong", "volt"]],
+};
+/** The part of the machine that belongs to a chapter. Most chapters have none, and that's fine */
+const parts: Record<string, [string, string][]> = {
+  sentient: [["Phase 2", "pinball-bump0"], ["Phase 3", "pinball-bump1"], ["Phase 4.1", "pinball-bump3"], ["Phase 4.2", "pinball-bump4"]],
+  shopos: [["Before", "claw-shoe-red"], ["Team", "claw-bag-red"], ["Outcomes", "claw-shoe-orange"]], // the chapters where the claw delivers
+  flipkart: [["Context", "room-washer"], ["Scapic:", "room-fridge"], ["Scapic Labs", "room-table"], ["The pivot", "room-sofa"], ["Flipkart", "room-shelf"], ["Outcomes", "room-fridge"]], // the piece that goes in there
+  depaul: [["The technical", "mini-visor"], ["Results", "visor-moth0"]],
+  wearableai: [["The product", "mini-specs"], ["Core", "specs-left"], ["Why CarPlay", "specs-right"]],
+  about: [["Scapic", "arm-block-m"], ["Sentient", "arm-block-i"], ["Outside", "arm-block-t"]], // the letter the arm puts down there
+};
+export const partOf = (slug: string, text: string) => parts[slug]?.find(([q]) => text.startsWith(q))?.[1];
+/** One big moment on each long page, just above the chapter it's named after. [part, x, y, where it comes from, how much it turns on the way]. The middle is (0, 0) and y goes up, like in the games */
+type Moment = { before: string; w: number; h: number; put: [string, number, number, [number, number], number?][] };
+export const moments: Record<string, Moment> = {
+  flipkart: { before: "Outcomes", w: 760, h: 640, put: [["room-body", 0, 0, [0, 0]], ...[-2, -1, 0, 1, 2].map((c): Moment["put"][number] => ["room-wall", c * 96, 169, [0, 0]]), ["room-key", 0, -205, [0, 0]], ["room-washer", 96, -23, [360, -160], 90], ["room-fridge", 192, 25, [420, 60], 40], ["room-table", -144, -71, [-420, -120], -60], ["room-sofa", 96, -71, [260, -360], 30], ["room-shelf", -48, 73, [-420, 220], -30]] },
+  sentient: { before: "Outcomes", w: 760, h: 230, put: [["pinball-bump0", -280, 0, [-200, 90], -200], ["pinball-bump1", -140, 0, [-120, 150], 160], ["pinball-bump2", 0, 0, [0, 190], -120], ["pinball-bump3", 140, 0, [120, 150], 200], ["pinball-bump4", 280, 0, [200, 90], -160], ...[0, 1, 2, 3, 4].map((n): Moment["put"][number] => [`pinball-bump${n}-glow`, n * 140 - 280, 0, [0, 0]])] },
+  shopos: { before: "Outcomes", w: 760, h: 240, put: [["claw-shoe-blue", -290, -6, [-300, 0], -40], ["claw-shirt-red", -155, -6, [-300, 0], -40], ["claw-shoe-red", 0, 0, [0, 150], 20], ["claw-bag-red", 155, -6, [300, 0], 40], ["claw-shoe-orange", 290, -6, [300, 0], 40]] },
+  depaul: { before: "Results", w: 860, h: 440, put: [["visor-body", 0, -10, [0, -120]], ["visor-flash-glow", 0, -10, [0, -120]], ["visor-moth0", -290, 150, [-260, 160], -120], ["visor-moth1", 300, 130, [260, 200], 120], ["visor-moth0", 0, 176, [380, 60], 200]] },
+  wearableai: { before: "Core", w: 900, h: 380, put: [["specs-left", -176, 0, [-380, 60], -40], ["specs-right", 176, 0, [380, 60], 40], ["specs-body", 0, 0, [0, -160]], ["specs-left-glow", -176, 0, [0, 0]], ["specs-right-glow", 176, 0, [0, 0]]] },
+  about: { before: "How I think", w: 620, h: 220, put: [["arm-block-m", -130, 0, [-160, 130], -220], ["arm-block-i", 0, 0, [0, 170], 160], ["arm-block-t", 130, 0, [160, 130], 260]] },
+};
 
 export const off = {
   title: "After work", 
-  range: { title: "Counter-Strike, mostly", text: "Ten targets, less time for each one. The middle counts double, and blue ones are friends. A wasted shot costs you 50. Click, or use keys 1 to 8.", label: "A target range with eight holes. Space starts it, keys 1 to 8 hit the holes.", hint: "Eight out of ten gets the medal, with fewer than five wasted shots." },
-  beat: { title: "Something is always playing", text: "EDM, psytrance, hip-hop, techno, classic rock, depending on the day. Press a pad to switch it on and again to make it loud. B is a second bar. Then send it to somebody.", label: "A drum machine, eight steps by three drums. Arrows move, space switches a pad on, loud and off, shift starts and stops. Left of the first pad are A and B, the two bars.", hint: "Press any pad. It starts by itself.", stop: "Off", dial: "What's playing", share: "Copy a link to this beat", shared: "Copied. They'll get your beat." },
-  arm: { title: "And a robot arm on the bench", text: "Mit built an animatronic Pit Droid, and is now building a 6-axis arm. This one has two, and shows you its angles. Pick up the letters and put them on the shelf in order.", label: "A robot arm. Arrows move the hand, space grabs and lets go.", hint: "Spell Mit for the medal." },
+  range: { title: "Counter-\u2060Strike, mostly", text: "*Ten targets, less time for each one.* The middle counts double, and blue ones are friends. A wasted shot costs you 50. Click, or use keys 1 to 8.", label: "A target range with eight holes. Space starts it, keys 1 to 8 hit the holes.", hint: "Eight out of ten gets the medal, with fewer than five wasted shots." },
+  beat: { title: "Something is always playing", text: "*EDM, psytrance, hip-hop, techno, classic rock*, depending on the day. Press a pad to switch it on and again to make it loud. B is a second bar. Then send it to somebody.", label: "A drum machine, eight steps by three drums. Arrows move, space switches a pad on, loud and off, shift starts and stops. Left of the first pad are A and B, the two bars.", hint: "Press any pad. It starts by itself.", stop: "Yours", dial: "What's playing", share: "Copy a link to this beat", shared: "Copied. They'll get your beat." },
+  arm: { title: "And a robot arm on the bench", text: "Mit built an *animatronic Pit Droid*, and is now building a *6-axis arm*. This one has two, and shows you its angles. Pick up the letters and put them on the shelf in order.", label: "A robot arm. Arrows move the hand, space grabs and lets go.", hint: "Spell Mit for the medal." },
 };
 
 export const beliefs = {

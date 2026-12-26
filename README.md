@@ -27,17 +27,17 @@ Open the address it prints. Save a file and the page changes by itself.
 | Pocket | Run and jump through six levels, or put in a cartridge and start at one | Surat, New Delhi, Scapic, DePaul, ShopOS, Sentient |
 | Pinball | Hit five bumpers, and lose a ball so the table can improve itself | Self-evolving AI at Sentient |
 | Claw | Match three orders exactly. A sloppy grab slips | ShopOS, where "almost right" is wrong |
-| Visor | Press on green three times, under 400 milliseconds on average | The VR coach at DePaul |
+| Visor | Press on green three times, under 400 milliseconds on average. Then be the coach: four presses against its 1,200 | The VR coach at DePaul |
 | Room | Fit five pieces of furniture on fifteen squares, in three different flats | 3D and AR shopping at Scapic and Flipkart |
-| Specs | Listen to two lenses, then repeat it | WearableAI |
+| Specs | Listen to two lenses, then repeat it. With the medal you get today's tune, the same for everybody, and some of it backwards | WearableAI |
 | Range | Hit eight targets out of ten without wasting five shots. Leave the blue ones | Counter-Strike |
-| Arm | Pick up three letters and spell Mit. Then do it faster | The robot arm on Mit's bench |
-| Beat | Build a drum loop of one or two bars, and send it to somebody as a link | The music that's always on |
+| Arm | Pick up three letters and spell Mit. Then Tim, then Mit, against a clock that gets shorter | The robot arm on Mit's bench |
+| Beat | Build a drum loop of one or two bars, and send it to somebody as a link. The big dial has four kinds of music, and remembers yours | The music that's always on |
 | Die | Throw it until all six sides came up, or call a side first | Six things Mit believes |
 
 Playing also lights up the facts beside a machine. You can read them all without playing.
 
-Finish a game and a medal flies out of the machine into the strip along the bottom. A small car drives along that strip as you scroll, and you can drag it to get anywhere. On the long pages the machine at the top comes along beside the text, and points at the chapter you're reading. Medals and best scores stay in your own browser.
+Finish a game and a medal flies out of the machine into the strip along the bottom. A small car drives along that strip as you scroll, and you can drag it to get anywhere. On the long pages the machine at the top comes along beside the text, and follows what you're reading: pinball lights a bumper, the room gets one more piece with every chapter, the claw fills an order. The big numbers there come out of Mit's own text. On a phone a bar at the top does that job, and opens the list of chapters. Medals and best scores stay in your own browser.
 
 Win all ten and a seventh cartridge opens in the handheld. There's an older way in too, and people who had a console in the eighties will find it.
 
@@ -49,7 +49,7 @@ See every stop in [the tour](docs/tour.md).
 
 ```
 apps/web/            the site
-  content/           all the words
+  content/           the words
   app/               the pages, and one file of styles
   components/        the machine, the header, the strip of medals
   games/             one file for each game
@@ -65,11 +65,14 @@ docs/                screenshots, the tour, font licences
 
 | This | Go here |
 |---|---|
-| Any words on the front page | `apps/web/content/site.ts` |
+| Words on the front page | `apps/web/content/site.ts`. What a machine says while you play is in its own file in `apps/web/games`, and a few small labels are in `components/Facts.tsx` |
 | A case study or the About page | `apps/web/content/old.json`. These are Mit's own words, so ask first |
 | The email, LinkedIn or calendar link | `site` and `hello`, both in `site.ts` |
+| A big number on a long page, and the words under it | `big` in `site.ts`. Both have to be in that chapter already |
+| The big picture on a long page | `moments` in `site.ts` |
+| Which words are loud | Put stars around them in `site.ts`, like `*this*` |
 | The six opinions | `beliefs` in `site.ts` |
-| The order of the jobs | The order of `units` in `site.ts` |
+| The order of the jobs | The sections in `app/page.tsx`, `units` for the Work page, and `order` for the "next" links. The last two are in `site.ts` |
 | Colours, sizes, spacing | `apps/web/app/globals.css` |
 | How a game plays | Its file in `apps/web/games` |
 | A level in the handheld | `ZONES` at the top of `games/pocket.ts` |
@@ -160,6 +163,9 @@ Baking everything takes a couple of hours on a small computer. It skips whatever
 - Ten medals open the seventh cartridge, and two don't
 - Scrolling past a machine with a finger never starts it
 - Look away and it lets go of every key
+- Every big number on a long page is in that chapter's own words
+- Winning never pushes a machine out from under your finger
+- Every flat in Room has an answer, and Visor's second round can be finished
 - A beat sent as a link arrives as the same beat
 - No machine shows another machine's picture
 - No sound and no medal unless you did something
@@ -172,7 +178,7 @@ Baking everything takes a couple of hours on a small computer. It skips whatever
 
 Every machine works with a keyboard. Press Tab to reach it. Then use the arrows, space, and sometimes shift or a number. The line of text above each machine says what just happened, and screen readers hear it too.
 
-On a phone the handheld stands upright, so the screen and the buttons are big enough. You can scroll past any machine with a finger. The page only holds still once you've picked something up.
+On a phone the handheld and the drum machine stand upright, so the buttons are as big as a finger. You can scroll past any machine with a finger. The page only holds still once you've picked something up.
 
 ## For agents
 

@@ -198,7 +198,7 @@ def cabinet():
     for x in (-226, 226): plug(x, TOP + 14, math.pi / 2, 34, 9, 20, hot())
     # the way out, and a tray to catch it
     puff(capsule((-128, FLOOR + 62), (-128, FLOOR + 6), 4.6), [(0, 0), (.2, 12)] + arc(.2, 12, 4, 22, 'v', 6), hot(), z=5, step=.35)
-    board(150, 52, (150, -280)); chip(40, 24, (190, -280), 9, 5); grille(8, 3, 10, 2.8, (92, -280))
+    loft('counter', rrect(158, 50, 13), [(0, 0), (0, 12), (4, 15), (7, 12), (8, 6)], black(), (146, -280), 6)
     for i in range(4): wire([(-20 + i * 7, -262), (-30 + i * 6, -250), (-190 + i * 3, -248 + i * 2), (-236 + i * 4, -180), (-238 + i * 4, 120), (-226, 206)], copper(), 1.2, 8)
     loft('slot', rrect(150, 44, 14), [(0, 0), (0, 9), (4, 13), (8, 12), (10, 3)], cream(), (-160, -280), 6); print_('out', 13, (-160, -280), 9.5, hot())
     ball(8, lamp(30, (.15, 1, .4), (.03, .8, .2)), (-30, -280), 11)
@@ -236,13 +236,15 @@ note('claw', floor=FLOOR, rail=TOP + 14, sides=[-196, 196], chute=-128, items=[-
 
 # ------------------------------------------------------------ The room: five things, one floor, no gaps
 C = 96; RW, RH = 5 * C, 4 * C; RY = 180
+LIP = 50 # a wider lower edge, with a key in it
 def flat():
-    o = rr(RW + 66, RH + 66, 34); shell(o, .72, 'sky', .52, 46, 5)
+    o = rr(RW + 66, RH + 66 + LIP, 34); shell(o, .72, 'sky', .52, 46, 5); grid = LIP / 2; loft('keyseat', rrect(262, 52, 14), [(0, 0), (0, 4), (1.4, 5.4)], black(), (0, -205), 5); grille(5, 3, 11, 3, (-206, -205)); ball(6, lamp(26, (.15, 1, .4), (.03, .8, .2)), (190, -205), 10)
     for i in range(6):
-        for j in range(5): loft('stud', disc(5), [(0, 0), (0, 2), (1.4, 3)], cream(), ((i - 2.5) * C, (j - 2) * C), 5)
+        for j in range(5): loft('stud', disc(5), [(0, 0), (0, 2), (1.4, 3)], cream(), ((i - 2.5) * C, (j - 2) * C + grid), 5)
     for i in range(5):
-        for j in range(4): button(rrect(C - 14, C - 14, 10), 4, paint('tile', (.075, .15, .37), .5), ((i - 2) * C, (j - 1.5) * C), 5, 1.5)
-bake('room', 'body', RW + 66, RH + 66, flat, 40, glow=True)
+        for j in range(4): button(rrect(C - 14, C - 14, 10), 4, paint('tile', (.075, .15, .37), .5), ((i - 2) * C, (j - 1.5) * C + grid), 5, 1.5)
+bake('room', 'body', RW + 66, RH + 66 + LIP, flat, 40, glow=True)
+bake('room', 'key', 250, 42, lambda: button(rrect(246, 38, 10), 24, hot(), (0, 0), 8, 6), 20)
 def pillar(): # where the flat has no floor
     button(rrect(C - 12, C - 12, 13), 30, cream(), (0, 0), 6, 7); button(rrect(C - 46, C - 46, 9), 6, paint('cap', (.16, .32, .72), .5), (0, 0), 36, 3); screw(0, 0, 7, 42)
 bake('room', 'wall', C, C, pillar, 26, glow=True)
@@ -263,19 +265,19 @@ def shelf():
 def washer():
     shell(rr(C - 10, C - 10, 16), .40, 'milk', .5, 40, 6, step=.35); loft('ring', disc(27), [(0, 0), (0, 14)] + arc(0, 14, 4, 20, 'v', 5) + [(8, 10), (9, 3)], steel(True), (0, -4), 7); dome(Point(0, -4).buffer(18), 16, plastic('sky', .3), z=10); ball(3.4, hot(), (24, 26), 12)
 for n, b, w, h in (('sofa', sofa, 3, 2), ('fridge', fridge, 1, 2), ('table', table_, 2, 2), ('shelf', shelf, 4, 1), ('washer', washer, 1, 1)): bake('room', n, w * C, h * C, b, 26, glow=True)
-note('room', cell=C, at=[0, RY])
+note('room', cell=C, at=[0, RY], lip=LIP)
 
 # ------------------------------------------------------------ The headset: a lamp, and how long you take to answer it
 visor = Polygon([(-262, 60), (-236, 128), (236, 128), (262, 60), (254, -70), (190, -128), (74, -122), (0, -62), (-74, -122), (-190, -128), (-254, -70)]).buffer(-46).buffer(46, 40).buffer(20, 24).buffer(-20, 24)
 def mask():
     for s in (-1, 1): shell(rr(110, 92, 30, s * 282, 10), .5, 'leaf', .34, 30, 5, step=.45, edge=5); [rod(s * (300 + i * 12), -20, s * (300 + i * 12), 40, 12, 3, cream()) for i in range(3)]
     shell(visor, .92, 'leaf', .46, 58, 6)
-    for s in (-1, 1): loft('lens', disc(54), [(0, 0), (0, 10)] + arc(0, 10, 6, 18, 'v', 6) + arc(6, 18, 13, 8, 'h', 5) + [(16, 4)], black(), (s * 112, -26), 7); dome(Point(s * 112, -26).buffer(40), 20, plastic('aqua', .5), z=9, r=26); ball(12, steel(True), (s * 112, -26), 9)
+    for s in (-1, 1): loft('lens', disc(54), [(0, 0), (0, 10)] + arc(0, 10, 6, 18, 'v', 6) + arc(6, 18, 13, 8, 'h', 5) + [(16, 4)], black(), (s * 112, -26), 7); dome(Point(s * 112, -26).buffer(40), 20, paint('eye glass', (.004, .016, .010), .06), z=9, r=26)
     loft('dark', rrect(260, 58, 14), [(0, 0), (0, 12), (4, 15), (8, 12), (9, 6)], black(), (0, 72), 7)
     for s in (-1, 1): wire([(s * 134, 72), (s * 176, 78), (s * 196, 40), (s * 160, 14)], copper(), 2.2, 13); screw(s * 208, 84, 9, 6); loft('eye', disc(12), [(0, 0), (0, 8), (3, 11), (5, 8)], black(), (s * 214, -54), 8)
 bake('visor', 'body', 680, 280, mask, 60, glow=True)
 def flash(): 
-    for s in (-1, 1): dome(Point(s * 112, -26).buffer(38), 14, lamp(2.6, (.02, 1, .22)), z=14)
+    for s in (-1, 1): dome(Point(s * 112, -26).buffer(38), 14, lamp(1.7, (.03, 1, .06)), z=14)
 bake('visor', 'flash', 680, 280, flash, 60, only_glow=True); note('visor', face=[0, 72, 236, 38], eyes=[[-112, -26], [112, -26]])
 def moth(up):
     def build():
@@ -299,26 +301,45 @@ def target():
 bake('range', 'target', 96, 96, target, 30, glow=True); note('range', holes=pts(holes), face=[-86, 170, 306, 28])
 
 # ------------------------------------------------------------ The drum machine: three rows, eight steps
-PADX = [-300 + i * 72 for i in range(8)]; PADY = [58, -14, -86]
+PADX = [-368 + i * 72 for i in range(8)]; PADY = [58, -14, -86]
+DIAL = (336, 36); KNOBS = ((243, -102), (308, -102))
 def drums():
-    shell(rr(860, 380, 52), .84, 'smoke', .60, 48, 5); loft('deck', rrect(620, 262, 22), [(0, 0), (0, 5), (1.4, 6.4)], cream(), (-48, -14), 5)
+    shell(rr(996, 380, 52), .84, 'smoke', .60, 48, 5); loft('deck', rrect(620, 262, 22), [(0, 0), (0, 5), (1.4, 6.4)], cream(), (-116, -14), 5)
     for i, x in enumerate(PADX):
         for y in PADY: button(rrect(62, 62, 13), 3, grey(), (x, y), 11, 1.2)
         loft('led', disc(6), [(0, 0), (0, 2), (1, 2.4)], grey(), (x, 104), 11)
-    grille(8, 9, 12, 3.4, (346, -62))
-    for x in (314, 378): loft('knobseat', disc(29), [(0, 0), (0, 4), (1, 5)], cream(), (x, 78), 5)
-    for i in range(5): wire([(262, 40 - i * 9), (276 + i * 3, 30 - i * 9), (284, 0 - i * 14)], [copper(), hot()][i % 2], 1.8, 9)
-    for x, y in ((-392, 150), (392, 150), (-392, -150), (392, -150)): screw(x, y, 12, 5)
-    print_('kick', 11, (-340 + 292, -146 + 6), 11.4) if False else None
-bake('beat', 'body', 860, 380, drums, 60, glow=True)
+    grille(7, 5, 12, 3.4, (394, -96)); loft('dialseat', disc(54), [(0, 0), (0, 5), (1.4, 7)], steel(), DIAL, 5)
+    for k in range(5): t = math.radians((k - 2) * 45); loft("mark", rrect(4.4, 12, 2) @ np.array([[math.cos(t), -math.sin(t)], [math.sin(t), math.cos(t)]]), [(0, 0), (0, 3), (.8, 4)], cream(), (DIAL[0] + 65 * math.sin(t), DIAL[1] + 65 * math.cos(t)), 5)
+    for x, y in KNOBS: loft('knobseat', disc(31), [(0, 0), (0, 4), (1, 5)], cream(), (x, y), 5)
+    for i in range(5): wire([(194, -30 - i * 7), (206 + i * 3, -36 - i * 5), (214 + i * 4, -62), (234 + i * 5, -80)], [copper(), hot()][i % 2], 1.8, 9)
+    for x, y in ((-460, 150), (460, 150), (-460, -150), (460, -150)): screw(x, y, 12, 5)
+bake('beat', 'body', 996, 380, drums, 60, glow=True)
 def step(col, tint, on):
     def build(): z = 9 if on else 14; button(rrect(54, 54, 11), 18, plastic(col, .22) if on else plastic('milk', .5), (0, 0), z, 6); dome(rr(26, 26, 8), 7, lamp(34 if on else .01, tint, (.86, .85, .83)), z=z - 1, r=5)
     return build
 for n, (c, t) in enumerate((('volt', (.15, 1, .4)), ('sky', (.35, .6, 1)), ('grape', (.7, .4, 1)))): bake('beat', f'on{n}', 56, 56, step(c, t, 1), 46, glow=True)
 bake('beat', 'off', 56, 56, step('milk', (1, 1, 1), 0), 26); bake('beat', 'led', 14, 14, lambda: ball(6, lamp(20, (.15, 1, .4), (.03, .85, .2)), z=16), 40, glow=True)
 def dial(m, mark): return lambda: (button(disc(25), 26, m(), (0, 0), 10, 4), loft('top', disc(19), [(0, 0), (0, 1.4)], steel(True), (0, 0), 35.6), loft('mark', rrect(4, 15, 1.8), [(0, 0), (0, 1.4)], mark(), (0, 13), 37))
-bake('beat', 'knob0', 52, 52, dial(cream, hot), 8, shadow=False); bake('beat', 'knob1', 52, 52, dial(grey, black), 8, shadow=False)
-note('beat', x=PADX, y=PADY, leds=104, knobs=[[314, 78], [378, 78]])
+def genre(): button(disc(42), 34, cream(), (0, 0), 12, 5); loft('top', disc(31), [(0, 0), (0, 1.6)], steel(True), (0, 0), 46); loft('mark', rrect(6, 22, 2.6), [(0, 0), (0, 1.8)], hot(), (0, 18), 47.4)
+bake('beat', 'dial', 88, 88, genre, 12, shadow=False); bake('beat', 'knob1', 52, 52, dial(grey, black), 8, shadow=False)
+# The same one for phones: stood up, the bar cut in two, so a pad is as wide as a finger
+TX = [-174, -58, 58, 174]; TY = [[326, 236, 146], [18, -72, -162]]; TLED = [381, 73]; TD = (168, -318); TK = ((-44, -318), (40, -318)); TB = [(-210, -318), (-134, -318)]
+def drums2():
+    shell(rr(560, 860, 60), .84, 'smoke', .60, 48, 5)
+    for b in (0, 1):
+        loft('deck', rrect(486, 306, 24), [(0, 0), (0, 5), (1.4, 6.4)], cream(), (0, TY[b][1] + 10), 5)
+        for x in TX:
+            for y in TY[b]: button(rrect(88, 82, 16), 3, grey(), (x, y), 11, 1.2)
+            loft('led', disc(6), [(0, 0), (0, 2), (1, 2.4)], grey(), (x, TLED[b]), 11)
+    loft('dialseat', disc(54), [(0, 0), (0, 5), (1.4, 7)], steel(), TD, 5)
+    for k in range(5): t = math.radians((k - 2) * 45); loft("mark", rrect(4.4, 12, 2) @ np.array([[math.cos(t), -math.sin(t)], [math.sin(t), math.cos(t)]]), [(0, 0), (0, 3), (.8, 4)], cream(), (TD[0] + 65 * math.sin(t), TD[1] + 65 * math.cos(t)), 5)
+    for x, y in TK: loft('knobseat', disc(34), [(0, 0), (0, 4), (1, 5)], cream(), (x, y), 5)
+    for x, y in TB: loft('keyseat', rrect(66, 66, 15), [(0, 0), (0, 4), (1, 5)], cream(), (x, y), 5)
+    for i in range(5): wire([(-60 + i * 24, -238), (-64 + i * 26, -256 - i * 2), (-50 + i * 22, -272), (-44 + i * 20, -282)], [copper(), hot()][i % 2], 1.8, 9)
+    grille(9, 2, 12, 3.4, (-2, -384))
+    for x, y in ((-242, 392), (242, 392), (-242, -392), (242, -392)): screw(x, y, 12, 5)
+bake('beat', 'tall', 560, 860, drums2, 44, glow=True)
+note('beat', x=PADX, y=PADY, leds=104, dial=DIAL, knobs=KNOBS, tall=dict(x=TX, y=TY, leds=TLED, dial=TD, knobs=TK, bars=TB))
 
 # ------------------------------------------------------------ The arm: it follows your hand, and it can spell
 UP, FORE = 232, 206
@@ -350,16 +371,24 @@ bake('arm', 'ledge', 250, 40, ledge, 34, glow=True); note('arm', upper=UP, fore=
 
 def bench():
     """Something to stand on: a thick top, two drawers, a rail with tools on it"""
-    shell(rr(1180, 74, 16, 0, 0), .5, 'cart', .5, 40, 5, step=.6); loft('top', rrect(1190, 15, 5), [(0, 0), (0, 8), (2, 10)], cream(), (0, 36), 38)
+    shell(rr(1106, 74, 16, 0, 0), .5, 'cart', .5, 40, 5, step=.6); loft('top', rrect(1116, 15, 5), [(0, 0), (0, 8), (2, 10)], cream(), (0, 36), 38)
     for s in (-1, 1):
-        loft('drawer', rrect(250, 44, 7), [(0, 0), (0, 6), (2, 9)], cream(), (s * 400, -6), 34); loft('pull', rrect(74, 9, 4), [(0, 0), (0, 7), (3, 10)], hot(), (s * 400, -6), 42); screw(s * 560, -6, 9, 34); screw(s * 240, -6, 9, 34)
+        loft('drawer', rrect(250, 44, 7), [(0, 0), (0, 6), (2, 9)], cream(), (s * 372, -6), 34); loft('pull', rrect(74, 9, 4), [(0, 0), (0, 7), (3, 10)], hot(), (s * 372, -6), 42); screw(s * 526, -6, 9, 34); screw(s * 222, -6, 9, 34)
     for i in range(6): rod(-172 + i * 24, -22, -172 + i * 24, 12 - (i % 3) * 6, 38, 3 + i % 2, steel() if i % 2 else copper())
     [loft('port', disc(9), [(0, 0), (0, 5), (3, 6), (4, 2)], black(), (60 + i * 32, -6), 36) for i in range(4)]
-bake('arm', 'bench', 1190, 92, bench, 34, glow=True)
+bake('arm', 'bench', 1116, 92, bench, 34, glow=True)
+def short():
+    """The same bench for a phone, with both its ends"""
+    shell(rr(818, 74, 16, 0, 0), .5, 'cart', .5, 40, 5, step=.6); loft('top', rrect(828, 15, 5), [(0, 0), (0, 8), (2, 10)], cream(), (0, 36), 38)
+    for s in (-1, 1):
+        loft('drawer', rrect(210, 44, 7), [(0, 0), (0, 6), (2, 9)], cream(), (s * 262, -6), 34); loft('pull', rrect(74, 9, 4), [(0, 0), (0, 7), (3, 10)], hot(), (s * 262, -6), 42); screw(s * 386, -6, 9, 34); screw(s * 140, -6, 9, 34)
+    for i in range(4): rod(-106 + i * 22, -22, -106 + i * 22, 12 - (i % 3) * 6, 38, 3 + i % 2, steel() if i % 2 else copper())
+    [loft('port', disc(9), [(0, 0), (0, 5), (3, 6), (4, 2)], black(), (26 + i * 30, -6), 36) for i in range(3)]
+bake('arm', 'short', 828, 92, short, 34, glow=True)
 
 # ------------------------------------------------------------ The die: six things Mit believes
 S = 132
-def die(rot, face=None):
+def die(rot, face=None, yaw=0):
     """A real cube, turned for real: six pictures of it at rest and six of it falling"""
     def build():
         from mathutils import Euler, Matrix
@@ -371,9 +400,9 @@ def die(rot, face=None):
             for x, y in spots[f]:
                 o = loft('pip', disc(12), [(0, 0), (0, 1.5)] + arc(0, 1.5, 3, 4, 'v', 5), lamp(9, (1, .95, .9), (.97, .97, .96)), (x * 34, y * 34), h - 3.6); o.matrix_world = Euler((math.radians(ax), math.radians(ay), 0)).to_matrix().to_4x4() @ Matrix.Translation(o.location)
         core = ball(20, steel(True), (0, 0), 0)
-        for o in set(bpy.context.scene.objects) - before: o.matrix_world = Matrix.Translation((0, 0, (h + 14) * U)) @ Euler([math.radians(v) for v in rot]).to_matrix().to_4x4() @ o.matrix_basis
+        for o in set(bpy.context.scene.objects) - before: o.matrix_world = Matrix.Translation((0, 0, (h + 14) * U)) @ Euler([math.radians(v) for v in rot]).to_matrix().to_4x4() @ Euler((0, 0, math.radians(yaw))).to_matrix().to_4x4() @ o.matrix_basis
     return build
-for f in range(1, 7): bake('die', f'f{f}', 200, 200, die((0, 0, 0), f), 80, glow=True)
+for f in range(1, 7): bake('die', f'f{f}', 200, 200, die((-37, 0, 0), f, 31), 80) # the side that won is on top, and it's the one you see most of
 for i, r in enumerate(((34, 18, 10), (58, -30, 40), (-40, 36, 70), (24, 52, 15), (-28, -44, 55), (48, 40, 80))): bake('die', f't{i}', 200, 200, die(r, i + 1), 80)
 
 # ------------------------------------------------------------ The big button
@@ -388,15 +417,13 @@ def big(down):
 for d in (0, 1): bake('hello', 'down' if d else 'up', 300, 300, big(d), 70, glow=True)
 
 # ------------------------------------------------------------ The scroll marker: a little car in a glass tube
-def car(col, tint):
-    def build():
-        q = rr(17, 32, 6.4); shell(q, .13, col, .12, 13, 3, z=5, step=.15, edge=0)
-        for s in (-1, 1):
-            for y in (-9, 10): loft('tyre', rrect(3.4, 7.4, 1.4), [(0, 0), (0, 6), (.6, 7)], black(), (s * 8.9, y), 2)
-            ball(1.5, lamp(120, (1, .9, .6), (.95, .9, .7)), (s * 4.6, -14), 13)
-        loft('cab', rrect(11.6, 13, 3.6), [(0, 0), (0, 4), (1.6, 7)], black(), (0, 2), 11)
-    return build
-bake('car', 'plain', 22, 34, car('volt', None), 22, glow=True)
+def car():
+    body = paint('body', (.03, .72, .22), .28); loft("hull", rrect(29, 58, 12), [(0, 0), (0, 5), (1.2, 9), (4, 12), (8, 13)], body, (0, 0), 4)
+    for s in (-1, 1):
+        for y in (-18, 18): loft('tyre', rrect(6.4, 14, 2.6), [(0, 0), (0, 11), (1, 12.4)], black(), (s * 15.2, y), 1)
+        dome(Point(s * 9.4, -25.5).buffer(3.4), 4, lamp(120, (1, .96, .8), (1, .97, .85)), z=11, r=2); loft('tail', rrect(7, 2.6, 1), [(0, 0), (0, 2)], hot(), (s * 8.6, 27), 12)
+    loft("cab", rrect(22, 29, 8), [(0, 0), (0, 5), (3, 11), (6, 12)], black(), (0, 3), 14); loft("roof", rrect(14, 15, 5), [(0, 0), (0, 2), (1, 3)], body, (0, 4), 25.4); loft('stripe', rrect(4, 12, 1), [(0, 0), (0, 1)], white(), (0, -20), 16.6)
+bake('car', 'plain', 38, 60, car, 22)
 
 # ------------------------------------------------------------ Ten medals, one for each machine
 line = lambda p, r=2.4: LineString(p).buffer(r, 12); dot = lambda x, y, r: Point(x, y).buffer(r, 24)

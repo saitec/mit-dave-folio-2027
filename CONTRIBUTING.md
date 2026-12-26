@@ -30,7 +30,7 @@ Push the branch and open a pull request.
 
 ## Common jobs
 
-**A new job for Mit.** Add an entry at the top of `units` in `site.ts`, and change "Now" on the one below. A new job needs a machine: use one that's there until you've made one. Change the first line in `hero` too.
+**A new job for Mit.** Add an entry at the top of `units` in `site.ts`, and change "Now" on the one below. A new job needs a machine: use one that's there until you've made one. Change the first line in `hero` too. Then add its section to `app/page.tsx`, its address to `order` in `site.ts`, its page to `old.json` in Mit's own words, and its number to `NUM` in `app/work/page.tsx`. `npm run check` tells you what you forgot.
 
 **A new line in Mit's voice.** Get it from Mit. Don't write it.
 

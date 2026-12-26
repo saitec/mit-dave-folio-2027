@@ -1,21 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { play } from "tonette";
 import { Fx } from "@/games/fx";
 import type { Game, IO, Key, Pen, World } from "@/games/kit";
 import { asset } from "@/lib/asset";
 import { layers } from "@/lib/machines";
-import { best, bestOf, useBest, win, type GameName } from "@/lib/save";
+import { best, bestOf, has, useBest, win, type GameName } from "@/lib/save";
 
 type Name = GameName | "hello";
-type Props = { name: Name; label: string; hint: string; w: number; h: number; tall?: { w: number; h: number }; eager?: boolean; className?: string; unit?: string; share?: string };
+type Props = { name: Name; label: string; hint: string; w: number; h: number; tall?: { w: number; h: number }; eager?: boolean; className?: string; unit?: string; share?: string; children?: ReactNode };
 const PHONE = "(max-width: 640px)";
 /** Cases only catch a little light. The lamps and the moving parts do the shining */
 const CASES = new Set(["body", "tall", "base", "bench", "ledge", "upper", "fore"]);
 const asks = new Map<string, (what: string) => boolean>(), waiting = new Map<string, string>();
 /** Something on the page wants a word with a machine: another beat, an empty room. */
-export const ask = (name: Name, what: string) => { if (!asks.get(name)?.(what) && !/^(look|auto)/.test(what)) waiting.set(name, what); }; // not loaded yet? It hears it as soon as it is
+export const ask = (name: Name, what: string) => { if (!asks.get(name)?.(what) && (what.endsWith(":stay") || !/^(look|auto)/.test(what))) waiting.set(name, what); }; // not loaded yet? It hears it as soon as it is
 
 /** Listen to what a machine tells the page: `fact:2`, `side:5`, `start`. */
 export function useTell(name: Name, f: (what: string) => void) {
@@ -24,8 +24,9 @@ export function useTell(name: Name, f: (what: string) => void) {
 }
 
 /** A machine: a pile of baked pictures, moved about by its game, and one line of text under it that says what happened. */
-export function Machine({ name, label, hint, w, h, tall, eager, className = "", unit = "", share }: Props) {
-  const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), [line, say] = useState(hint), top = useBest(name);
+export function Machine({ name, label, hint, w, h, tall, eager, className = "", unit = "", share, children }: Props) {
+  const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), [line, say] = useState(hint), [slot, put] = useState(0), top = useBest(slot ? `${name}:${slot}` : name);
+  useTell(name, (s) => { if (s.startsWith("slot:")) put(+s.slice(5)); });
   useEffect(() => {
     const phone = matchMedia(PHONE); let stop = run(name, canvas.current!, root.current!, !!tall && phone.matches, say);
     const turn = () => { if (!tall) return; stop(); say(hint); stop = run(name, canvas.current!, root.current!, phone.matches, say); };
@@ -36,7 +37,7 @@ export function Machine({ name, label, hint, w, h, tall, eager, className = "", 
       <p className="says" id={`${name}-says`} aria-live="polite"><span key={line}>{line}</span>{!!top && <b className="best">Best {top.toLocaleString("en")}{unit}</b>}</p>
       <div ref={root} className="stage" tabIndex={0} role="application" aria-label={label} aria-describedby={`${name}-says`} data-machine={name}>
         <picture>{tall && <source media={PHONE} srcSet={asset(`/toys/${name}-still-tall.webp`)} />}<img src={asset(`/toys/${name}.webp`)} alt="" draggable={false} width={w} height={h} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} /></picture>
-        <canvas ref={canvas} width={2} height={2} aria-hidden />
+        <canvas ref={canvas} width={2} height={2} aria-hidden />{children}
       </div>
     </div>
   );
@@ -48,18 +49,18 @@ if (typeof window !== "undefined") for (const n of ["pointermove", "pointerdown"
 const picture = async (file: string) => { const i = new Image(); i.src = asset(`/toys/${file}.webp`); await i.decode(); return i; };
 
 function run(name: Name, canvas: HTMLCanvasElement, root: HTMLElement, tall: boolean, say: (s: string) => void) {
-  const all = layers(name), sheet = Object.fromEntries(Object.entries(all).filter(([n]) => (tall ? n !== "body" : n !== "tall"))), ctx = canvas.getContext("2d")!;
+  const all = layers(name), sheet = Object.fromEntries(Object.entries(all).filter(([n]) => (tall ? n !== "body" : n !== "tall"))), ctx = canvas.getContext("2d")!; let won = -1e4;
   const still = matchMedia("(prefers-reduced-motion: reduce)"), night = () => document.documentElement.dataset.theme === "dark";
   const pics: Record<string, HTMLImageElement> = {}, lights: Record<string, HTMLImageElement> = {}, timers = new Set<number>(), off = new AbortController(), on = { signal: off.signal };
   const w: World = { mx: 0, my: 0, near: false, over: false, held: false, dark: night() ? 1 : 0, time: 0, calm: still.matches, mine: false };
   let game: Game | null = null, ready = false, lit = false, seen = false, shown = false, raf = 0, last = 0, k = 1, W = 1, H = 1; const dead = () => off.signal.aborted, fx = new Fx(), quick = () => Number(root.dataset.fast ?? 1) > 1;
   const later = (f: () => void, ms: number) => { const t = window.setTimeout(() => { timers.delete(t); f(); wake(); }, ms); timers.add(t); };
   const io: IO = {
-    say, later, tall, wide: root.clientWidth > root.clientHeight * 1.55, tell: (what) => dispatchEvent(new CustomEvent("tell", { detail: { name, what } })),
+    say: (s) => say(name !== "hello" && has(name) && performance.now() - won > 2500 ? s.replace(/ ?(That's the medal\.|Medal\.)/g, "") : s), later, tall, wide: root.clientWidth > root.clientHeight * 1.55, tell: (what) => dispatchEvent(new CustomEvent("tell", { detail: { name, what } })),
     burst: (...a) => { if (!w.calm) fx.burst(...a); }, ring: (...a) => { if (!w.calm) fx.ring(...a); }, pop: (...a) => fx.pop(...a), shake: (...a) => { if (!w.calm) fx.shake(...a); }, freeze: (ms) => { if (!w.calm && !quick() && w.mine) fx.hold = ms / 1000; },
-    best: (n, low) => w.mine && name !== "hello" && best(name, n, low), record: () => (name === "hello" ? undefined : bestOf(name)),
+    best: (n, low, slot) => w.mine && name !== "hello" && best(slot ? `${name}:${slot}` : name, n, low), won: () => name !== "hello" && has(name), record: () => (name === "hello" ? undefined : bestOf(name)),
     sound: (n, transpose) => { if (w.mine) play(n as "tick", transpose ? { transpose } : undefined); },
-    win: () => { if (w.mine && name !== "hello" && win(name)) { later(() => play("medal" as "tick"), 380); dispatchEvent(new CustomEvent("medal", { detail: name })); } },
+    win: () => { if (w.mine && name !== "hello" && win(name)) { won = performance.now(); later(() => play("medal" as "tick"), 380); dispatchEvent(new CustomEvent("medal", { detail: name })); } },
   };
 
   const load = async () => {
@@ -106,7 +107,7 @@ function run(name: Name, canvas: HTMLCanvasElement, root: HTMLElement, tall: boo
   root.addEventListener("pointermove", (e) => { const m = maybes.get(e.pointerId); if (!m) return; const dx = Math.abs(e.clientX - m.x), dy = Math.abs(e.clientY - m.y); if (dy > 9 && dy > dx) forget(e.pointerId); else if (dx > 9) begin(e); }, on);
   root.addEventListener("pointercancel", (e) => forget(e.pointerId), on); root.addEventListener("pointerup", (e) => { if (forget(e.pointerId)) begin(e); }, on);
   root.addEventListener("pointerdown", (e) => {
-    if (e.button || !game) return; const [x, y] = unit(e.clientX, e.clientY); if (e.pointerType !== "touch" || game.quick?.(x, y, w)) return begin(e);
+    if (e.button || !game || (e.target as Element).closest("button")) return; const [x, y] = unit(e.clientX, e.clientY); if (e.pointerType !== "touch" || game.quick?.(x, y, w)) return begin(e);
     maybes.set(e.pointerId, { x: e.clientX, y: e.clientY, t: window.setTimeout(() => { if (maybes.has(e.pointerId)) begin(e); }, 140) }); // a finger that is only passing by plays nothing
   }, on);
   root.addEventListener("pointermove", (e) => { if (game && held.has(e.pointerId)) { const [x, y] = unit(e.clientX, e.clientY); game.move?.(x, y, w, e.pointerId); } wake(); }, on);
@@ -117,7 +118,7 @@ function run(name: Name, canvas: HTMLCanvasElement, root: HTMLElement, tall: boo
   root.addEventListener("touchmove", (e) => { if ([...held.values()].some(Boolean)) e.preventDefault(); }, { passive: false, signal: off.signal }); root.addEventListener("contextmenu", (e) => e.preventDefault(), on);
 
   const pressed = new Set<Key>(); root.addEventListener("blur", () => { for (const q of pressed) game?.key?.(q, false, w); pressed.clear(); wake(); }, on); // look away and it lets go of everything
-  const key = (e: KeyboardEvent, down: boolean) => { const q = /^Digit[1-8]$/.test(e.code) ? (e.code.slice(5) as Key) : KEYS[e.code]; if (!q || !game || e.metaKey || e.ctrlKey || e.altKey) return; if (e.repeat) { e.preventDefault(); return; } if (down) { mine(); pressed.add(q); } else pressed.delete(q); if (game.key?.(q, down, w)) e.preventDefault(); wake(); };
+  const key = (e: KeyboardEvent, down: boolean) => { if ((e.target as Element).closest?.(".stage button")) return; const q = /^Digit[1-8]$/.test(e.code) ? (e.code.slice(5) as Key) : KEYS[e.code]; if (!q || !game || e.metaKey || e.ctrlKey || e.altKey) return; if (e.repeat) { e.preventDefault(); return; } if (down) { mine(); pressed.add(q); } else pressed.delete(q); if (game.key?.(q, down, w)) e.preventDefault(); wake(); };
   root.addEventListener("keydown", (e) => key(e, true), on); root.addEventListener("keyup", (e) => key(e, false), on);
   if (name === "pocket") addEventListener("keydown", (e) => { if ((["ArrowRight", "ArrowLeft"].includes(e.code) || (!w.mine && ["Space", "Enter", "KeyA"].includes(e.code))) && !e.metaKey && !e.ctrlKey && document.activeElement === document.body && seen && shown && scrollY < 300) { root.focus({ preventScroll: true }); key(e, true); } }, on); // at the top of the page the first thing just works
   asks.set(name, (what) => { if (!game || !ready) return false; if (what !== "auto" && !what.startsWith("look")) mine(); game.ask?.(what, w); wake(); return true; });

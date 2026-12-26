@@ -38,19 +38,28 @@ A static Next.js site about a real person: ten playable machines and five case s
 
 - Every file path goes through `asset()` and links through `BASE`. The site lives in a folder on GitHub Pages
 - A machine shows itself off once. Until somebody touches it `w.mine` is false: no sound, no medal. Don't call `play()` in a game, use `io.sound`
+- Text in `site.ts` is quiet with loud facts: `*this*` is loud, `[pinball]` puts a small machine in the line. `components/Rich.tsx` draws it, `stills.py` makes the small pictures
+- Long pages: `big` in `site.ts` puts a huge number and a few words on a chapter, and `parts` gives it a piece of the machine. Both are CSS (`data-big`, `data-note`), so Mit's words stay word for word. Both have to be in that chapter's own text, and a check looks
+- `moments` in `site.ts` is the one big picture on each long page: baked parts that come together as you scroll. In a browser without scroll timelines they're simply together
+- An `ask` that ends in `:stay` is a chapter talking to the machine beside it: the room gets a piece per chapter, the claw an order per third. It stops for good once somebody touches the machine
+- Winning mustn't push a machine. `.says` keeps room for the longest line
 - Every fact can be read before anybody plays. Playing only lights it up
 - An `ask` that starts with `look` or `auto` doesn't count as touching
 - An `ask` to a machine that isn't loaded yet waits for it
 - The room's three flats are in `FLATS` in `room.ts`. Each has exactly one answer, and the checks know them. A new one needs both
+- A game can keep more than one best: `io.best(n, low, slot)`, and `io.tell("slot:1")` says which one the page shows. Room and Visor do
+- "That's the medal." is taken out of a line once somebody has the medal. Write it as its own sentence
+- Buttons that lie on a machine (the drum dial, the room's key) are children of `Machine`. Their places come from the game's `info`
+- A button that moves by itself: click it with `mouse.click` in a check. Playwright's own click scrolls the page while it waits
 - `keeps()` is for a machine that goes on off screen. Only the drum machine does
 - `step` returns false when nothing moves, and the drawing stops. A check counts
 - A finger waits to see if it's a scroll before the game hears of it. `quick` in a game says where it shouldn't wait (a flipper, a trigger)
 - The arm has two sizes, wide with a bench and tall for phones. `io.wide` says which, and everything moves by `OX`
-- `Dock.tsx` carries the machine along on the long pages from 1320 px. `ask(name, "look:…")` is how the chapters point at it
+- `Dock.tsx` carries the machine along on the long pages from 1180 px. `ask(name, "look:…")` is how the chapters point at it
 - `down` returns true only when something was picked up. That's what stops a finger from scrolling
 - `p()` is what the checks read. Change it and you change `packages/check/games.mjs`
 - `data-fast` on a machine makes its game run faster. Only the checks use it
-- The handheld has two bodies, `body` and `tall` (phones, 640 px and under), with positions for each in `info`
+- The handheld and the drum machine have two bodies, `body` and `tall` (phones, 640 px and under), with positions for each in `info`
 - Baked pictures have room round them for shadow and light. That's why `size` is bigger than the machine
 - A lamp is a separate `-glow` picture, added on top. `light` above 1 draws it twice
 - See-through colours multiply: orange plastic over teal goes brown. Use solid parts (`cream()`, `hot()`) on top of coloured plastic

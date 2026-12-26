@@ -3,7 +3,7 @@ import { NEON } from "./fx";
 import { abs, clamp, floor, max, min, near, sin, Spring, text, wide, type Game, type Make, type World } from "./kit";
 
 /**
- * Nine years in six levels. g is how high the ground is in each column (0 is a hole), o is what stands on it:
+ * A career in six levels. g is how high the ground is in each column (0 is a hole), o is what stands on it:
  * b a bug, c a coin, P the thing you made there. The machine can finish it alone, and a check makes it.
  */
 type Zone = { name: string; when: string; say: string; got: string; sky: string; far: string; near: string; top: string; soil: string; g: string; o: string };
@@ -103,7 +103,7 @@ export const pocket: Make = (io) => {
     if (over) { ended += dt; if (auto && ended > 3) { const n = parts; reset(); sleeping = true; ran = n; } }
   };
   const lose = () => { chain = 0; if (!auto) io.shake(6, 0); if (!auto) { io.sound("lose"); io.say("Knocked back. Carry on from here."); } const room = (at: number) => at > lo && [2, 6].every((d) => ground(floor((at + d) / T))); x = [30, 20, 10, 0].map((d) => safe - d).find(room) ?? safe; y = min(floorAt(x + 2), floorAt(x + 6), H - 16) - 11; vx = vy = 0; blink = 1; };
-  const finish = () => { over = true; ended = 0; if (!auto) { io.sound("win"); const top = io.best(score); if (lo) io.say("That was the first computer. Everything else came out of it."); else if (warped) io.say(`Made it to now, ${score} points. Start from Surat for the medal.`); else { io.say(`Nine years, one go, ${parts} of 6 pieces, ${score} points${top ? ", your best" : ""}. That's the medal.`); io.win(); } io.burst(0, P.screen[1], 50, [NEON.green, NEON.blue, NEON.gold, NEON.white], { speed: 640, life: 1 }); } };
+  const finish = () => { over = true; ended = 0; if (!auto) { io.sound("win"); const top = io.best(score); if (lo) io.say("That was the first computer. Everything else came out of it."); else if (warped) io.say(`Made it to now, ${score} points. Start from Surat for the medal.`); else { io.say(`All six in one go. ${parts} of 6 pieces, ${score} points. That's the medal.`); io.win(); } io.burst(0, P.screen[1], 50, [NEON.green, NEON.blue, NEON.gold, NEON.white], { speed: 640, life: 1 }); } };
 
   const paint = (w: World) => {
     const zi = max(0, zone), z = ZONES[zi]; c.clearRect(0, 0, W, H);

@@ -12,7 +12,7 @@ export default function About() {
   return (
     <Shell>
       <header className="head" data-shape="wide"><div><h1>About Mit</h1><dl className="short">{sheet.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div><Dock><Machine name="arm" w={900} h={700} label={off.arm.label} hint={off.arm.hint} eager /></Dock></header>
-      <div className="story"><Contents parts={p.parts} name="arm" /><article className="prose" dangerouslySetInnerHTML={{ __html: p.html }} /></div>
+      <div className="story"><Contents parts={p.parts} name="arm" slug="about" /><article className="prose" dangerouslySetInnerHTML={{ __html: p.html }} /></div>
     </Shell>
   );
 }

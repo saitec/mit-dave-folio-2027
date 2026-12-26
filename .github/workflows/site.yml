@@ -1,0 +1,51 @@
+name: Site
+
+# Every push and pull request is checked. A push to main that passes goes live.
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+
+permissions: { contents: read }
+concurrency: { group: "site-${{ github.ref }}", cancel-in-progress: false }
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { NEXT_TELEMETRY_DISABLED: 1 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: npm run check
+      # Checked from the top of a domain above. GitHub Pages serves it from /repo-name, unless there's a CNAME file.
+      - name: Build it again for the address it will have
+        run: |
+          if [ ! -f apps/web/public/CNAME ]; then
+            export NEXT_PUBLIC_BASE="/${GITHUB_REPOSITORY#*/}" NEXT_PUBLIC_URL="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}"
+          fi
+          npm run build && node packages/check/run.mjs "page " links files "404" "has no page"
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with: { path: apps/web/out }
+
+  live:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.go.outputs.page_url }}" }
+    steps:
+      - id: go
+        uses: actions/deploy-pages@v5
+      - name: Open the live page and make sure it is this one
+        run: |
+          for i in $(seq 12); do
+            curl -fsSL "${{ steps.go.outputs.page_url }}" | grep -q "<title>Mit Dave" && echo "live" && exit 0
+            sleep 10
+          done
+          echo "The page did not answer" && exit 1

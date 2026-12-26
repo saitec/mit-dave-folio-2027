@@ -1,0 +1,422 @@
+"""Mit's machines. Every one is a game, so every part that moves is a picture of its own.
+Units are page units, (0, 0) is the middle, y goes up. The page reads where things go from the numbers given to note()."""
+import math, numpy as np
+from __main__ import bake, note
+from shop import *
+from shop import LIT
+from draw import *
+
+# ------------------------------------------------------------ helpers
+def shell(p, k, col, depth=.34, top=34, floor=5, at=(0, 0), z=0, step=.5, edge=9):
+    """A clear box in any shape: a fat round wall and a thin floor. At night a thread of light runs round inside the wall"""
+    for q in parts(p):
+        puff(q, tray(k, floor, top), plastic(col, depth), at, z, step)
+        if LIT[0] and edge:
+            for g in parts(q.buffer(-14 * k, 12)):
+                for c in (g.exterior, *g.interiors):
+                    n = max(24, int(c.length / 3)); tube('thread', [(at[0] + v.x, at[1] + v.y, z + 7) for v in (c.interpolate(i / n, normalized=True) for i in range(n))], 1.5, lamp(edge, (1, .98, .95)), closed=True)
+def dome(p, h, m, at=(0, 0), z=0, r=None, step=.35):
+    r = r or h; return [puff(q, [(0, 0), (.3, h * .35)] + arc(.3, h * .35, r, h, 'v', 12), m, at, z, step) for q in parts(p)]
+def ball(r, m, at=(0, 0), z=None):
+    z = r if z is None else z; return loft('ball', disc(r, 96), [(r - .3, -r)] + [(r - r * math.cos(t), r * math.sin(t)) for t in np.linspace(-1.45, 1.45, 40)] + [(r - .3, r)], m, at, z, 80)
+def smooth(p, n=14):
+    P = np.array(p, float); out = []
+    for i in range(len(P) - 1):
+        a, b, c, d = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]
+        for q in range(n): u = q / n; out.append(.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3))
+    return np.array(out + [P[-1]])
+def wire(p, m, r=3, z=11): return tube('wire', [(*q[:2], q[2] if len(q) > 2 else z) for q in smooth(p)], r, m)
+def plug(x, y, a, l=16, r=7, z=11, m=None):
+    c, s = math.cos(a) * l / 2, math.sin(a) * l / 2; return rod(x - c, y - s, x + c, y + s, z, r, m or white())
+def rr(w, h, r, x=0, y=0): return aff.translate(Polygon(rrect(w, h, r, 18)), x, y)
+def button(outline, h, m, at=(0, 0), z=0, r=5): return loft('button', outline, [(0, 0), (0, h - r)] + arc(0, h - r, r, h, 'v', 7) + [(r + 3, h - .5)], m, at, z)
+def print_(text, size, at, z, m=None, h=1.2): return cutout(aff.translate(words(text, size), 0, 0), h, m or black(), at, z, .3)
+def paint(name, c, rough=.3): return mat(name, Base_Color=c, Roughness=rough, Coat_Weight=.5, Coat_Roughness=.08)
+def cream(): return paint('cream', (.74, .73, .70), .38)
+def hot(): return paint('hot', (.03, .78, .20)) # the green of everything you press
+def grey(): return paint('grey', (.30, .30, .32), .4)
+def capsule(a, b, r): return LineString([a, b]).buffer(r, 32)
+def pts(a, d=1): return [[round(float(v), d) for v in p] for p in a]
+def grille(cols, rows, gap, r, at):
+    """A sheet with a hole for every dot"""
+    w, h = cols * gap + 14, rows * gap + 14; q = rr(w, h, 12)
+    holes = unary_union([Point((i - (cols - 1) / 2) * gap, (j - (rows - 1) / 2) * gap).buffer(r, 8) for i in range(cols) for j in range(rows)])
+    loft('dark', rrect(w - 4, h - 4, 11), [(0, 0), (0, 1)], black(), at, 6); cutout(q.difference(holes), 5, cream(), at, 9, .8)
+def board(w, h, at, col=(.02, .16, .13), z=5):
+    loft('board', rrect(w, h, 8), [(0, 0), (0, 3), (.6, 3.6)], paint('board', col, .45), at, z)
+def chip(w, h, at, z=9, legs=5):
+    loft('chip', rrect(w, h, 3), [(0, 0), (0, 6), (1.4, 7.5)], black(), at, z)
+    for i in range(legs):
+        for s in (-1, 1): x = at[0] + (i - (legs - 1) / 2) * w / legs; rod(x, at[1] + s * h / 2, x, at[1] + s * (h / 2 + 5), z + 2, 1.3, steel())
+
+# ------------------------------------------------------------ The handheld. A real screen goes in the window; the page draws the game on it
+SW, SH = 456, 264
+def pocket():
+    shell(rr(900, 440, 96), 1.0, 'grape', .52, 46, 6)
+    # behind the plastic: a board, a battery, a speaker, and the wires between them
+    board(196, 300, (-326, 0)); board(196, 300, (326, 0)); cu = copper()
+    for i in range(7): wire([(-410 + i * 9, -128), (-404 + i * 9, -60 - i * 4), (-372 + i * 4, -30 - i * 5), (-250, -40 - i * 7)], cu, 1.1, 10)
+    for i in range(5): wire([(250, -44 - i * 6), (290, -48 - i * 6), (330 + i * 5, -56 - i * 3), (412 - i * 4, -40), (414 - i * 4, 10)], cu, 1.1, 10)
+    chip(44, 34, (-268, 118)); chip(24, 24, (276, 128), legs=3)
+    for x in (-330, -310): loft('can', disc(8), [(0, 0), (0, 16), (2, 18)], steel(), (x, 122), 9)
+    grille(9, 6, 11, 3.1, (334, -108))
+    loft('well', disc(74), [(0, 0), (0, 8)] + arc(0, 8, 5, 13, 'v', 5) + [(9, 12)], cream(), (-340, 24), 8)
+    q = capsule((312, -2), (374, 64), 48); loft('well2', np.array(q.exterior.coords)[:-1][::-1], [(0, 0), (0, 8)] + arc(0, 8, 5, 13, 'v', 5) + [(9, 12)], cream(), (0, 0), 8)
+    # the screen: a black frame with a hole down to a dark sheet
+    o = rr(SW + 48, SH + 74, 30, 0, 0); cutout(o.difference(rr(SW + 4, SH + 4, 9, 0, 10)), 26, paint('bezel', (.018, .018, .021), .25), (0, 0), 6, 3); loft('dark', rrect(SW + 12, SH + 12, 6), [(0, 0), (0, 2)], black(), (0, 10), 6)
+    print_('mit dave', 14, (-190, -147), 31.6, paint('ink', (.75, .75, .74))); print_('level 9+', 12, (190, -147), 31.6, hot())
+    ball(4, lamp(26, (.4, 1, .3), (.3, .8, .2)), (236, -146), 31)
+    for x, y in ((-398, 168), (398, 168), (-398, -168), (398, -168)): screw(x, y, 13, 6)
+    for x in (-70, 70): button(rrect(76, 17, 8.4), 12, grey(), (x, -186), 8, 4)
+    
+bake('pocket', 'body', 900, 440, pocket, 60, glow=True)
+def pad():
+    a, t = 58, 20; q = box(-a, -t, a, t).union(box(-t, -a, t, a)).buffer(-5).buffer(5, 12).buffer(4, 12).buffer(-4, 12); puff(q, [(0, 0), (0.2, 12)] + arc(.2, 12, 6, 20, 'v', 8), paint('pad', (.03, .03, .035), .3), (0, 0), 18, .4)
+    for i in range(4): w = aff.rotate(Polygon([(-7, 38), (7, 38), (0, 49)]), 90 * i, origin=(0, 0)); cutout(w, 1.4, lamp(8, (1, .55, .2), (.6, .6, .6)), (0, 0), 37.4, .3)
+    ball(9, steel(True), (0, 0), 33)
+bake('pocket', 'pad', 120, 120, pad, 30, glow=True)
+def fire(letter, col, glow_):
+    def build():
+        button(disc(38), 24, plastic(col, .3), (0, 0), 16, 9); dome(Point(0, 0).buffer(13), 7, lamp(60, glow_), (0, 0), 14); print_(letter, 30, (0, 0), 40.5, lamp(4, (1, 1, 1), (.95, .95, .94)))
+    return build
+bake('pocket', 'a', 78, 78, fire('a', 'volt', (.2, 1, .45)), 56, glow=True); bake('pocket', 'b', 78, 78, fire('b', 'sky', (.35, .6, 1)), 56, glow=True)
+def tall():
+    # the same handheld for phones, stood up
+    shell(rr(560, 860, 96), 1.0, 'grape', .52, 46, 6); board(480, 400, (0, -206)); cu = copper()
+    for i in range(7): wire([(-226, -60 - i * 9), (-190 + i * 3, -64 - i * 9), (-120 + i * 4, -80 - i * 12), (-60, -90 - i * 12), (20, -90 - i * 12)], cu, 1.4, 10)
+    for i in range(5): wire([(226 - i * 8, -396), (226 - i * 8, -330 + i * 5), (180 - i * 6, -300 + i * 5), (120 - i * 6, -300)], cu, 1.4, 10)
+    chip(54, 40, (52, -96), legs=6); chip(34, 30, (-196, -354), legs=4); grille(11, 5, 13, 3.6, (150, -356))
+    for x in (-60, -36): loft('can', disc(9), [(0, 0), (0, 16), (2, 18)], steel(), (x, -374), 9)
+    loft('well', disc(104), [(0, 0), (0, 8)] + arc(0, 8, 5, 13, 'v', 5) + [(9, 12)], cream(), (-138, -196), 8)
+    q = capsule((74, -232), (178, -150), 66); loft('well2', np.array(q.exterior.coords)[:-1][::-1], [(0, 0), (0, 8)] + arc(0, 8, 5, 13, 'v', 5) + [(9, 12)], cream(), (0, 0), 8)
+    o = rr(SW + 44, SH + 82, 34, 0, 208); cutout(o.difference(rr(SW + 4, SH + 4, 9, 0, 220)), 26, paint('bezel', (.018, .018, .021), .25), (0, 0), 6, 3); loft('dark', rrect(SW + 12, SH + 12, 6), [(0, 0), (0, 2)], black(), (0, 220), 6)
+    print_('mit dave', 17, (-176, 60), 31.6, paint('ink', (.75, .75, .74))); print_('level 9+', 15, (176, 60), 31.6, hot()); ball(4.4, lamp(26, (.4, 1, .3), (.3, .8, .2)), (226, 60), 31)
+    for x, y in ((-226, 378), (226, 378), (-226, -378), (226, -378)): screw(x, y, 13, 6)
+bake('pocket', 'tall', 560, 860, tall, 40, glow=True)
+# Six cartridges, one for each place. The page prints the labels
+def cart(col):
+    def build():
+        shell(rr(118, 128, 14), .30, col, .26, 26, 4, step=.35, edge=5); board(94, 34, (0, -40), z=5); chip(34, 14, (0, -36), 8, 6)
+        for i in range(9): loft('pin', rrect(5, 16, 1), [(0, 0), (0, 2)], copper(), ((i - 4) * 10, -52), 9)
+        loft('label', rrect(98, 62, 8), [(0, 0), (0, 13), (1.4, 14.4)], paint('label', (.80, .80, .78), .5), (0, 17), 6)
+        for i in range(4): rod(-30, 56 - i * 0 - i * 3.4 + 2, 30, 56 - i * 3.4 + 2, 8, .9, cream()) if i < 2 else None
+    return build
+for i, col in enumerate(('tang', 'sun', 'cart', 'leaf', 'rose', 'grape')): bake('cart', str(i), 118, 128, cart(col), 34, glow=True)
+# The same handheld taken apart, one sheet at a time, for the page to pull up and down
+def x_shell(): shell(rr(900, 440, 96), 1.0, 'grape', .52, 46, 6); [screw(x, y, 13, 6) for x, y in ((-398, 168), (398, 168), (-398, -168), (398, -168))]
+def x_board():
+    q = rr(800, 340, 40).difference(unary_union([Point(x, y).buffer(16) for x in (-370, 370) for y in (-140, 140)])); cutout(q, 5, paint('board', (.02, .16, .13), .45), (0, 0), 4, .6); cu = copper()
+    for i in range(9): wire([(-350 + i * 9, -110), (-344 + i * 9, -40 - i * 4), (-240 + i * 4, 10 - i * 7), (-70, 14 - i * 7)], cu, 1.2, 10); wire([(70, 14 - i * 7), (200 - i * 4, 14 - i * 7), (300 + i * 5, 60 - i * 8), (344 - i * 5, 130)], cu, 1.2, 10)
+    chip(120, 86, (0, -14), legs=9); chip(44, 34, (-268, 108)); chip(30, 30, (150, 110), legs=3); chip(60, 26, (190, -112), legs=7); ball(6, lamp(30, (.2, 1, .45), (.05, .85, .2)), (-180, 112), 11); ball(6, lamp(30, (.35, .6, 1), (.1, .4, .95)), (-150, 112), 11)
+    for x in (-330, -306, -282): loft('can', disc(10), [(0, 0), (0, 22), (2, 24)], steel(), (x, -120), 9)
+    grille(9, 5, 11, 3.1, (322, -108))
+def x_power(): # the battery, strapped to a tray
+    shell(rr(420, 190, 30), .5, 'smoke', .5, 22, 4, step=.45, edge=5)
+    for y in (-42, 42): rod(-160, y, 150, y, 34, 32, paint('cell', (.03, .16, .75) if y > 0 else (.03, .62, .17), .35)); rod(150, y, 166, y, 34, 32, steel()); rod(166, y, 178, y, 34, 12, steel())
+    for x in (-90, 90): loft('strap', rrect(16, 176, 5), [(0, 0), (0, 3)], black(), (x, 0), 66)
+def x_screen():
+    o = rr(SW + 48, SH + 74, 30, 0, 0); cutout(o.difference(rr(SW + 4, SH + 4, 9, 0, 10)), 26, paint('bezel', (.018, .018, .021), .25), (0, 0), 6, 3); loft('dark', rrect(SW + 12, SH + 12, 6), [(0, 0), (0, 2)], black(), (0, 10), 6); print_('mit dave', 14, (-190, -147), 31.6, paint('ink', (.75, .75, .74))); print_('level 9+', 12, (190, -147), 31.6, hot())
+def x_wells():
+    # the two cream plates, with what sits under a button: a rubber dome on gold tracks
+    P = (-340, 24); arms = [(P[0] + 40 * x, P[1] + 40 * y) for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1))]; plate = Point(P).buffer(74, 48); hole = lambda at, r: Point(at).buffer(r, 24); gold = paint('gold', (.75, .42, .08), .25)
+    cutout(plate.difference(unary_union([hole(q, 15) for q in arms] + [hole(P, 9)])), 12, cream(), (0, 0), 8, 3); q = capsule((312, -2), (374, 64), 48); AB = ((312, -2), (374, 64)); cutout(q.difference(unary_union([hole(x, 30) for x in AB])), 12, cream(), (0, 0), 8, 3)
+    for at, r in [(x, 15) for x in arms] + [(x, 30) for x in AB]:
+        loft('under', disc(r + 3), [(0, 0), (0, 2)], black(), at, 6); loft('ring', disc(r * .82), [(0, 0), (0, 3)], gold, at, 7); loft('dome', disc(r * .56), [(0, 0), (0, 2)] + arc(0, 2, r * .3, r * .3 + 2, 'v', 8), grey(), at, 9)
+    ball(6, steel(), P, 9)
+for n, f, w, h in (('shell', x_shell, 900, 440), ('board', x_board, 800, 340), ('power', x_power, 420, 190), ('screen', x_screen, 504, 338), ('wells', x_wells, 900, 440)): bake('apart', n, w, h, f, 40, glow=n in ('shell', 'board'))
+note('pocket', tall=dict(screen=[0, 220, SW, SH], pad=[-138, -196], a=[178, -150], b=[74, -232], k=1.36), screen=[0, 10, SW, SH], pad=[-340, 24], a=[374, 64], b=[312, -2])
+
+# ------------------------------------------------------------ The glasses: two lenses that light up. It talks, you answer
+def lens_(s): return aff.translate(aff.scale(Polygon(smooth([(-124, 62), (0, 84), (126, 66), (112, -26), (58, -80), (-46, -80), (-112, -30), (-124, 62)], 12)).buffer(-30).buffer(30, 32), s, 1, origin=(0, 0)), s * 176, 0)
+L, R = lens_(-1), lens_(1)
+def frames():
+    bridge = capsule((-60, 48), (60, 48), 19); whole = unary_union([L.buffer(30, 32), R.buffer(30, 32), bridge, capsule((-330, 66), (-280, 62), 26), capsule((330, 66), (280, 62), 26)]).buffer(-9, 20).buffer(9, 20).buffer(14, 20).buffer(-14, 20)
+    puff(whole.difference(unary_union([L, R])), [(0, 0), (0, 3)] + arc(0, 3, 13, 38, 'v', 14), plastic('smog', .30), step=.45)
+    for s in (-1, 1):
+        loft('eye', disc(17), [(0, 0), (0, 6)] + arc(0, 6, 3, 9, 'v', 5) + [(5, 7)], steel(True), (s * 316, 68), 34); ball(9, black(), (s * 316, 68), 40); ball(2.4, white(), (s * 316 - 3, 72), 48)
+        chip(24, 14, (s * 226, 100), 6, 4); wire([(s * 300, 48, 16), (s * 262, 90, 16), (s * 226, 98, 14), (s * 120, 100, 14), (s * 60, 60, 16), (0, 46, 16)], copper(), 2)
+    dome(Point(0, 48).buffer(7), 6, lamp(40, (.15, 1, .4), (.05, .85, .2)), z=34)
+def lens(p, col, tint):
+    def build():
+        x, y = (176 if p is R else -176), 0; q = aff.translate(p, -x, -y); puff(q.buffer(3), [(0, 0), (.2, 5)] + arc(.2, 5, 22, 14, 'v', 12), plastic(col, .42), step=.4)
+        for i, h in enumerate((26, 54, 84, 60, 34)): capsule_ = rr(13, h, 6.4, (i - 2) * 26, 2); dome(capsule_, 7, lamp(26, tint), z=11, r=5)
+    return build
+bake('specs', 'left', 270, 190, lens(L, 'aqua', (.35, .95, 1)), 60, glow=True); bake('specs', 'right', 270, 190, lens(R, 'volt', (.3, 1, .5)), 60, glow=True)
+bake('specs', 'body', 720, 240, frames, 50, glow=True); note('specs', at=[[-176, 0], [176, 0]])
+
+# ------------------------------------------------------------ Pinball: a table that improves itself every time it loses
+PW, PH = 480, 760; X0, X1, Y0, Y1 = -208, 208, -350, 348; LANE = 166; bumps = [(-84, 176), (62, 190), (-12, 88), (-104, 20), (88, 30)]
+slings = [[(-150, -118), (-150, -176), (-104, -206)], [(108, -118), (108, -176), (62, -206)]]; guides = [[(-208, -196), (-112, -252)], [(LANE, -196), (70, -252)]]
+def table():
+    shell(rr(PW, PH, 62), .78, 'sea', .40, 48, 5)
+    rail = lambda q, col, h=24: puff(q, [(0, 0), (.2, h * .5)] + arc(.2, h * .5, 5, h, 'v', 8), cream() if col == 'cream' else hot() if col == 'tang' else plastic(col, .3), z=5, step=.4)
+    rail(capsule((LANE + 5, -320), (LANE + 5, 190), 5.2), 'cream')
+    for g in guides: rail(LineString(g).buffer(6, 16), 'tang')
+    for g in slings: rail(Polygon(g).buffer(9, 16), 'tang'); q = Polygon(g).centroid; ball(6, lamp(30, (.3, 1, .5), (.6, .95, .7)), (q.x, q.y), 14)
+    # the arch that turns the ball round at the top
+    t = np.linspace(0, math.pi / 2, 24); arch = LineString([(X1 - 100 + 100 * math.cos(a), Y1 - 100 + 100 * math.sin(a)) for a in t]).buffer(5, 12); rail(arch, 'cream')
+    t = np.linspace(math.pi / 2, math.pi, 24); rail(LineString([(X0 + 100 + 100 * math.cos(a), Y1 - 100 + 100 * math.sin(a)) for a in t]).buffer(5, 12), 'cream')
+    for x, y in bumps:
+        loft('seat', disc(41), [(0, 0), (0, 3), (1, 4)], cream(), (x, y), 5); spiral(x, y, 8, 33, 30, 14, 4, 1.7, copper())
+    cu = copper()
+    for x, y in bumps: wire([(x, y - 38), (x * .7, y - 90), (x * .3 - 20, -80), (-20 + x * .1, -196), (-18 + x * .05, -300)], cu, 1.6, 7)
+    chip(70, 40, (-20, -318), 6, 7)
+    for i in range(11): a = math.pi * (.14 + .072 * i); ball(4.2, lamp(16, (1, .8, .3), (.95, .72, .2)) if i % 2 else cream(), (-21 + 118 * math.cos(a), -196 + 104 * math.sin(a)), 7)
+    for i in range(3): cutout(aff.translate(Polygon([(-11, -5), (0, 6), (11, -5), (7, -8), (0, -1), (-7, -8)]), 190, -60 + i * 56), 2.5, lamp(8, (.15, 1, .4), (.03, .8, .2)), (0, 0), 5, .5)
+    for x, y in ((-160, 262), (-60, 288), (0, 292), (60, 288), (128, 262)): loft('stud', disc(8), [(0, 0), (0, 4), (2, 6)], cream(), (x, y), 5); ball(3.6, lamp(20, (.6, 1, .9), (.2, .75, .65)), (x, y), 10)
+    for x in (-186,): 
+        for y in (-40, 60, 160): ball(5, lamp(26, (1, .8, .3), (.95, .72, .2)), (x, y), 9)
+    for x, y in ((-200, 340), (200, 340), (-200, -340), (200, -340)): screw(x, y, 9, 5)
+bake('pinball', 'body', PW, PH, table, 60, glow=True)
+def bumper(text, col, tint, size):
+    def build():
+        loft('skirt', disc(38), [(0, 0), (0, 4), (2, 6)], cream(), (0, 0), 8); button(disc(34), 24, plastic(col, .3), (0, 0), 15, 10); dome(Point(0, 0).buffer(20), 8, lamp(5, tint), z=14)
+        cutout(words(text, size), 2.2, lamp(7, (1, 1, 1), (.96, .96, .95)), (0, 0), 38.6, .4)
+    return build
+for n, (t, c, g, s) in enumerate((('Chat', 'rose', (1, .3, .4), 16), ('ROMA', 'sky', (.4, .6, 1), 14), ('Evo', 'tang', (1, .5, .15), 15), ('Arena', 'grape', (.7, .4, 1), 13.5), ('Eldros', 'leaf', (.5, 1, .3), 14.5))): bake('pinball', f'bump{n}', 80, 80, bumper(t, c, g, s), 32, glow=True)
+def flipper():
+    a, b = Point(0, 0).buffer(14, 32), Point(78, 0).buffer(8, 32); q = unary_union([a, b]).convex_hull; puff(q, [(0, 0), (.2, 9)] + arc(.2, 9, 5, 22, 'v', 8), hot(), z=9, step=.35); loft('axle', disc(7), [(0, 0), (0, 3), (1, 4)], steel(True), (0, 0), 30)
+bake('pinball', 'flip', 190, 40, flipper, 26); bake('pinball', 'ball', 26, 26, lambda: ball(11, mat('chrome', Base_Color=(.86, .86, .87), Metallic=1., Roughness=.09), z=15), 22)
+bake('pinball', 'peg', 34, 34, lambda: (button(disc(13), 22, plastic('rose', .3), (0, 0), 6, 7), ball(5, lamp(40, (1, .3, .4), (.95, .9, .9)), (0, 0), 18)), 26, glow=True)
+def rod_():
+    rod(0, -30, 0, 34, 15, 4.6, steel()); coil(0, -30, 0, 18, 15, 11, 6, 1.8, steel()); loft('head', rrect(30, 11, 4), [(0, 0), (0, 10), (2, 12)], hot(), (0, 38), 9)
+bake('pinball', 'rod', 34, 90, rod_, 24)
+def glass(): # the display over the table
+    shell(rr(480, 118, 44), .5, 'sea', .40, 34, 5, step=.45, edge=6); loft('dark', rrect(430, 80, 16), [(0, 0), (0, 12), (4, 15), (7, 12), (8, 6)], black(), (0, 0), 6)
+    for x in (-226, 226): screw(x, 0, 6, 6)
+bake('pinball', 'glass', 480, 118, glass, 40, glow=True)
+note('pinball', glass=[0, 418, 406, 64], walls=[X0, X1, Y0, Y1], lane=LANE, bumps=pts(bumps), slings=[pts(s) for s in slings], guides=[pts(g) for g in guides], flips=[[-112, -258], [70, -258]], peg=[-21, -304], r=11, arch=100, rod=[(LANE + X1) / 2 + 2, -300])
+
+# ------------------------------------------------------------ The claw: one order, five things, and only one of them is right
+CW, CH = 560, 640; FLOOR = -236; TOP = 214
+def cabinet():
+    shell(rr(CW, CH, 54), .84, 'clear', .95, 50, 5)
+    shell(rr(CW - 82, 420, 26, 0, 30), .3, 'clear', .9, 26, 3, z=4, edge=0)
+    for i in range(12):
+        for j in range(9): loft('peg', disc(3), [(0, 0), (0, 2), (1, 3)], grey(), ((i - 5.5) * 36, 178 - j * 44), 6)
+    for y in (TOP + 6, TOP + 22): rod(-222, y, 222, y, 20, 3.4, steel())
+    for x in (-226, 226): plug(x, TOP + 14, math.pi / 2, 34, 9, 20, hot())
+    # the way out, and a tray to catch it
+    puff(capsule((-128, FLOOR + 62), (-128, FLOOR + 6), 4.6), [(0, 0), (.2, 12)] + arc(.2, 12, 4, 22, 'v', 6), hot(), z=5, step=.35)
+    board(150, 52, (150, -280)); chip(40, 24, (190, -280), 9, 5); grille(8, 3, 10, 2.8, (92, -280))
+    for i in range(4): wire([(-20 + i * 7, -262), (-30 + i * 6, -250), (-190 + i * 3, -248 + i * 2), (-236 + i * 4, -180), (-238 + i * 4, 120), (-226, 206)], copper(), 1.2, 8)
+    loft('slot', rrect(150, 44, 14), [(0, 0), (0, 9), (4, 13), (8, 12), (10, 3)], cream(), (-160, -280), 6); print_('out', 13, (-160, -280), 9.5, hot())
+    ball(8, lamp(30, (.15, 1, .4), (.03, .8, .2)), (-30, -280), 11)
+    for x, y in ((-246, 286), (246, 286), (-246, -286), (246, -286)): screw(x, y, 11, 5)
+bake('claw', 'body', CW, CH, cabinet, 60, glow=True)
+def trolley(): loft('car', rrect(74, 40, 10), [(0, 0), (0, 12), (3, 16)], cream(), (0, 0), 20); [loft('wheel', disc(8), [(0, 0), (0, 4), (1, 5)], steel(True), (x, 0), 35) for x in (-22, 22)]
+bake('claw', 'trolley', 74, 40, trolley, 24); bake('claw', 'rope', 8, 100, lambda: rod(0, -50, 0, 50, 26, 2.4, steel()), 8, shadow=False)
+def grab(open_):
+    def build():
+        loft('hub', disc(17), [(0, 0), (0, 16), (3, 20)], hot(), (0, 24), 18); loft('cap', disc(9), [(0, 0), (0, 3), (1, 4)], steel(True), (0, 24), 38); a = 1.0 if open_ else .60
+        for s in (-1, 1): wire([(s * 10, 18, 26), (s * 46 * a, 4, 28), (s * 50 * a, -24, 26), (s * 30 * a, -50, 22)], steel(), 5); ball(6.4, hot(), (s * 30 * a, -50), 22)
+        wire([(0, 8, 34), (0, -8, 38), (0, -30, 30)], steel(), 4.4)
+    return build
+bake('claw', 'open', 120, 120, grab(1), 26); bake('claw', 'shut', 120, 120, grab(0), 26)
+shoe = Polygon(smooth([(-38, -20), (-40, 8), (-34, 25), (-16, 27), (-6, 14), (8, 6), (30, 0), (40, -8), (41, -20), (0, -21)], 10)).buffer(0).buffer(-3).buffer(3, 12)
+shirt = Polygon([(-15, 34), (-42, 20), (-32, -2), (-23, 4), (-23, -34), (23, -34), (23, 4), (32, -2), (42, 20), (15, 34), (0, 24)]).buffer(-3).buffer(5, 12).buffer(-2, 12)
+purse = rr(66, 46, 11, 0, -10)
+def sneaker(col):
+    def build():
+        shell(shoe, .28, col, .22, 26, 4, z=4, step=.25, edge=6); dome(rr(80, 9, 4.2, 0, -21), 26, white(), z=2, r=4)
+        for i in range(3): tube('lace', [(-8 + i * 9, 18 - i * 5, 22), (-2 + i * 9, 8 - i * 5, 26)], 1.7, white())
+        ball(6, lamp(20, (1, .8, .6)), (-24, 2), 13)
+    return build
+def tee(col):
+    def build():
+        shell(shirt, .26, col, .22, 24, 4, z=4, step=.25, edge=6); tube('neck', [(15 * math.cos(t), 33 + 10 * math.sin(t), 22) for t in np.linspace(math.pi, 2 * math.pi, 20)], 2.2, white())
+        for i in range(3): rod(-11, 4 - i * 10, 11 - i * 5, 4 - i * 10, 12, 2.4, white())
+    return build
+def tote(col):
+    def build():
+        tube('strap', [(20 * math.cos(t), 12 + 24 * math.sin(t), 16) for t in np.linspace(0, math.pi, 24)], 3.4, white()); shell(purse, .30, col, .24, 28, 4, z=4, step=.25, edge=6); loft('clasp', disc(7), [(0, 0), (0, 4), (1, 5)], steel(True), (0, -8), 14)
+    return build
+for n, b, w, h in (('shoe-red', sneaker('scarlet'), 86, 58), ('shoe-orange', sneaker('orange'), 86, 58), ('shoe-blue', sneaker('sky'), 86, 58), ('shirt-red', tee('scarlet'), 90, 74), ('bag-red', tote('scarlet'), 72, 76)): bake('claw', n, w, h, b, 26, glow=True)
+note('claw', floor=FLOOR, rail=TOP + 14, sides=[-196, 196], chute=-128, items=[-82, -8, 66, 134, 200])
+
+# ------------------------------------------------------------ The room: five things, one floor, no gaps
+C = 96; RW, RH = 5 * C, 4 * C; RY = 180
+def flat():
+    o = rr(RW + 66, RH + 66, 34); shell(o, .72, 'sky', .52, 46, 5)
+    for i in range(6):
+        for j in range(5): loft('stud', disc(5), [(0, 0), (0, 2), (1.4, 3)], cream(), ((i - 2.5) * C, (j - 2) * C), 5)
+    for i in range(5):
+        for j in range(4): button(rrect(C - 14, C - 14, 10), 4, paint('tile', (.075, .15, .37), .5), ((i - 2) * C, (j - 1.5) * C), 5, 1.5)
+bake('room', 'body', RW + 66, RH + 66, flat, 40, glow=True)
+def pillar(): # where the flat has no floor
+    button(rrect(C - 12, C - 12, 13), 30, cream(), (0, 0), 6, 7); button(rrect(C - 46, C - 46, 9), 6, paint('cap', (.16, .32, .72), .5), (0, 0), 36, 3); screw(0, 0, 7, 42)
+bake('room', 'wall', C, C, pillar, 26, glow=True)
+def sofa(): # cells (2,1),(2,2),(3,2),(4,2) of the answer, its long side at the bottom
+    b = [(-C * 1.5 + 5, -C + 5, C * 1.5 - 5, -5), (-C * 1.5 + 5, -C + 5, -C / 2 - 5, C - 5)]; q = unary_union([box(*v) for v in b]).buffer(-14).buffer(14, 16); shell(q, .5, 'tang', .32, 40, 6, step=.35)
+    m = paint('cushion', (.90, .42, .14), .5)
+    for x, y in ((-C, C / 2), (-C, -C / 2), (0, -C / 2), (C, -C / 2)): button(rrect(C - 42, C - 42, 13), 22, m, (x, y), 7, 9)
+def fridge():
+    shell(rr(C - 10, C * 2 - 10, 16), .46, 'milk', .5, 44, 6, step=.35)
+    for y, h in ((52, 60), (-32, 92)): button(rrect(62, h, 8), 20, cream(), (0, y), 7, 5); rod(-20, y - h * .28, -20, y + h * .28, 32, 3, steel())
+    ball(3, lamp(30, (.4, .8, 1), (.2, .5, .95)), (20, 70), 27)
+def table_():
+    shell(rr(C * 2 - 10, C * 2 - 10, 30), .46, 'leaf', .30, 38, 6, step=.35); button(disc(56), 20, cream(), (0, 0), 7, 5); loft('plate', disc(26), [(0, 0), (0, 2), (4, 3), (7, 1.4)], white(), (0, 0), 27)
+    for a in range(4): t = a * math.pi / 2 + math.pi / 4; button(disc(15), 16, hot(), (76 * math.cos(t), 76 * math.sin(t)), 7, 5)
+def shelf():
+    shell(rr(C * 4 - 10, C - 10, 16), .46, 'grape', .34, 40, 6, step=.35); r = np.random.default_rng(4); x = -156; cs = [(.9, .15, .01), (.02, .2, .85), (.75, .74, .7), (.95, .6, .05), (.05, .45, .3), (.03, .03, .035)]; i = 0
+    while x < 150: w = r.uniform(12, 22); h = r.uniform(40, 54); button(rrect(w, h, 2.4), 24, paint(f'book{i%6}', cs[i % 6], .45), (x + w / 2, -28 + h / 2), 7, 1); x += w + 2.5; i += 1
+def washer():
+    shell(rr(C - 10, C - 10, 16), .40, 'milk', .5, 40, 6, step=.35); loft('ring', disc(27), [(0, 0), (0, 14)] + arc(0, 14, 4, 20, 'v', 5) + [(8, 10), (9, 3)], steel(True), (0, -4), 7); dome(Point(0, -4).buffer(18), 16, plastic('sky', .3), z=10); ball(3.4, hot(), (24, 26), 12)
+for n, b, w, h in (('sofa', sofa, 3, 2), ('fridge', fridge, 1, 2), ('table', table_, 2, 2), ('shelf', shelf, 4, 1), ('washer', washer, 1, 1)): bake('room', n, w * C, h * C, b, 26, glow=True)
+note('room', cell=C, at=[0, RY])
+
+# ------------------------------------------------------------ The headset: a lamp, and how long you take to answer it
+visor = Polygon([(-262, 60), (-236, 128), (236, 128), (262, 60), (254, -70), (190, -128), (74, -122), (0, -62), (-74, -122), (-190, -128), (-254, -70)]).buffer(-46).buffer(46, 40).buffer(20, 24).buffer(-20, 24)
+def mask():
+    for s in (-1, 1): shell(rr(110, 92, 30, s * 282, 10), .5, 'leaf', .34, 30, 5, step=.45, edge=5); [rod(s * (300 + i * 12), -20, s * (300 + i * 12), 40, 12, 3, cream()) for i in range(3)]
+    shell(visor, .92, 'leaf', .46, 58, 6)
+    for s in (-1, 1): loft('lens', disc(54), [(0, 0), (0, 10)] + arc(0, 10, 6, 18, 'v', 6) + arc(6, 18, 13, 8, 'h', 5) + [(16, 4)], black(), (s * 112, -26), 7); dome(Point(s * 112, -26).buffer(40), 20, plastic('aqua', .5), z=9, r=26); ball(12, steel(True), (s * 112, -26), 9)
+    loft('dark', rrect(260, 58, 14), [(0, 0), (0, 12), (4, 15), (8, 12), (9, 6)], black(), (0, 72), 7)
+    for s in (-1, 1): wire([(s * 134, 72), (s * 176, 78), (s * 196, 40), (s * 160, 14)], copper(), 2.2, 13); screw(s * 208, 84, 9, 6); loft('eye', disc(12), [(0, 0), (0, 8), (3, 11), (5, 8)], black(), (s * 214, -54), 8)
+bake('visor', 'body', 680, 280, mask, 60, glow=True)
+def flash(): 
+    for s in (-1, 1): dome(Point(s * 112, -26).buffer(38), 14, lamp(2.6, (.02, 1, .22)), z=14)
+bake('visor', 'flash', 680, 280, flash, 60, only_glow=True); note('visor', face=[0, 72, 236, 38], eyes=[[-112, -26], [112, -26]])
+def moth(up):
+    def build():
+        w = Polygon(smooth([(0, 0), (10, 22), (32, 30), (38, 14), (26, 0), (32, -14), (20, -26), (6, -14), (0, 0)], 8)).buffer(0); w = aff.scale(w, .42 if up else 1, 1, origin=(0, 0))
+        for s in (-1, 1): puff(aff.scale(w, s, 1, origin=(0, 0)), [(0, 0), (.2, 3)] + arc(.2, 3, 3, 9, 'v', 6), plastic('sun', .16), z=24, step=.25)
+        rod(0, -16, 0, 14, 32, 2.8, black())
+    return build
+bake('visor', 'moth0', 84, 66, moth(0), 26); bake('visor', 'moth1', 84, 66, moth(1), 26)
+
+# ------------------------------------------------------------ The range: eight holes, ten targets
+holes = [((i - 1.5) * 166, 62 - j * 154) for j in range(2) for i in range(4)]
+def range_():
+    shell(rr(760, 440, 58), .86, 'cart', .46, 48, 5)
+    for x, y in holes: loft('hole', disc(64), [(0, 0), (0, 10)] + arc(0, 10, 5, 17, 'v', 6) + arc(5, 17, 11, 8, 'h', 5) + [(13, 1)], cream(), (x, y), 5); loft('pit', disc(52), [(0, 0), (0, 1)], black(), (x, y), 6); spiral(x, y, 7, 34, 26, 5, 3, 2, steel())
+    loft('dark', rrect(330, 46, 12), [(0, 0), (0, 12), (4, 15), (7, 12), (8, 6)], black(), (-86, 170), 6); grille(12, 3, 10, 2.8, (196, 170))
+    for x, y in ((-334, 176), (334, 176), (-334, -176), (334, -176)): screw(x, y, 12, 5)
+bake('range', 'body', 760, 440, range_, 60, glow=True)
+def target():
+    button(disc(47), 15, cream(), (0, 0), 14, 5); 
+    for r0, r1 in ((38, 27), (16, 0)): q = Point(0, 0).buffer(r0, 48); q = q.difference(Point(0, 0).buffer(r1, 48)) if r1 else q; cutout(q, 3, lamp(6, (.12, 1, .4), (.03, .78, .20)), (0, 0), 28.4, .8)
+bake('range', 'target', 96, 96, target, 30, glow=True); note('range', holes=pts(holes), face=[-86, 170, 306, 28])
+
+# ------------------------------------------------------------ The drum machine: three rows, eight steps
+PADX = [-300 + i * 72 for i in range(8)]; PADY = [58, -14, -86]
+def drums():
+    shell(rr(860, 380, 52), .84, 'smoke', .60, 48, 5); loft('deck', rrect(620, 262, 22), [(0, 0), (0, 5), (1.4, 6.4)], cream(), (-48, -14), 5)
+    for i, x in enumerate(PADX):
+        for y in PADY: button(rrect(62, 62, 13), 3, grey(), (x, y), 11, 1.2)
+        loft('led', disc(6), [(0, 0), (0, 2), (1, 2.4)], grey(), (x, 104), 11)
+    grille(8, 9, 12, 3.4, (346, -62))
+    for x in (314, 378): loft('knobseat', disc(29), [(0, 0), (0, 4), (1, 5)], cream(), (x, 78), 5)
+    for i in range(5): wire([(262, 40 - i * 9), (276 + i * 3, 30 - i * 9), (284, 0 - i * 14)], [copper(), hot()][i % 2], 1.8, 9)
+    for x, y in ((-392, 150), (392, 150), (-392, -150), (392, -150)): screw(x, y, 12, 5)
+    print_('kick', 11, (-340 + 292, -146 + 6), 11.4) if False else None
+bake('beat', 'body', 860, 380, drums, 60, glow=True)
+def step(col, tint, on):
+    def build(): z = 9 if on else 14; button(rrect(54, 54, 11), 18, plastic(col, .22) if on else plastic('milk', .5), (0, 0), z, 6); dome(rr(26, 26, 8), 7, lamp(34 if on else .01, tint, (.86, .85, .83)), z=z - 1, r=5)
+    return build
+for n, (c, t) in enumerate((('volt', (.15, 1, .4)), ('sky', (.35, .6, 1)), ('grape', (.7, .4, 1)))): bake('beat', f'on{n}', 56, 56, step(c, t, 1), 46, glow=True)
+bake('beat', 'off', 56, 56, step('milk', (1, 1, 1), 0), 26); bake('beat', 'led', 14, 14, lambda: ball(6, lamp(20, (.15, 1, .4), (.03, .85, .2)), z=16), 40, glow=True)
+def dial(m, mark): return lambda: (button(disc(25), 26, m(), (0, 0), 10, 4), loft('top', disc(19), [(0, 0), (0, 1.4)], steel(True), (0, 0), 35.6), loft('mark', rrect(4, 15, 1.8), [(0, 0), (0, 1.4)], mark(), (0, 13), 37))
+bake('beat', 'knob0', 52, 52, dial(cream, hot), 8, shadow=False); bake('beat', 'knob1', 52, 52, dial(grey, black), 8, shadow=False)
+note('beat', x=PADX, y=PADY, leds=104, knobs=[[314, 78], [378, 78]])
+
+# ------------------------------------------------------------ The arm: it follows your hand, and it can spell
+UP, FORE = 232, 206
+def base():
+    shell(rr(230, 74, 26, 0, -20), .5, 'smog', .4, 40, 5, step=.4); q = Polygon([(-62, 0), (62, 0), (40, 92), (-40, 92)]).buffer(-14).buffer(14, 24).union(Point(0, 86).buffer(46, 40)).buffer(8).buffer(-8, 20); shell(q, .5, 'sky', .38, 46, 5, step=.4)
+    for y in (24, 38, 52): rod(-24, y, 24, y, 13, 3.4, copper())
+    for s in (-1, 1): screw(s * 88, -20, 10, 5)
+    chip(40, 20, (0, -20), 6, 5); loft('hub', disc(26), [(0, 0), (0, 14), (3, 18)], cream(), (0, 86), 8)
+bake('arm', 'base', 240, 230, base, 50, glow=True)
+def bone(length, r0, r1, col):
+    def build():
+        c = length / 2; q = unary_union([Point(-c, 0).buffer(r0, 40), Point(c, 0).buffer(r1, 40), Polygon([(-c, r0 * .62), (c, r1 * .62), (c, -r1 * .62), (-c, -r0 * .62)])]).buffer(9, 20).buffer(-9, 20); shell(q, .42, col, .32, 40, 5, z=16, step=.35)
+        rod(-c + r0, 0, c - r1, 0, 30, 4, steel()); coil(-c + r0 + 6, 0, c * .2, 0, 30, 9, 9, 1.8, steel()); plug(c * .34, 0, 0, 26, 10, 30, hot()); wire([(-c + 14, -r0 * .4), (-c * .3, -r0 * .5), (c * .4, -r1 * .5), (c - 12, -r1 * .3)], copper(), 2, 24)
+        for x, r in ((-c, r0), (c, r1)): loft('hub', disc(r * .58), [(0, 0), (0, 12), (3, 16)], cream(), (x, 0), 24); loft('pin', disc(r * .3), [(0, 0), (0, 3), (1, 4)], steel(True), (x, 0), 40)
+    return build
+bake('arm', 'upper', UP + 90, 92, bone(UP, 42, 36, 'sky'), 60, glow=True); bake('arm', 'fore', FORE + 74, 76, bone(FORE, 34, 28, 'sky'), 60, glow=True)
+def hand(open_):
+    def build():
+        loft('wrist', disc(24), [(0, 0), (0, 14), (4, 19)], hot(), (0, 40), 26); loft('pin', disc(9), [(0, 0), (0, 3), (1, 4)], steel(True), (0, 40), 45); g = 46 if open_ else 33
+        plug(0, 14, 0, g * 2, 8, 30, cream())
+        for s in (-1, 1): puff(Polygon([(s * g, 20), (s * (g + 13), 14), (s * (g + 12), -34), (s * (g + 1), -46), (s * g, -10)]).buffer(-1.5).buffer(3, 10), [(0, 0), (.2, 10)] + arc(.2, 10, 4, 20, 'v', 6), hot(), z=20, step=.3)
+    return build
+bake('arm', 'open', 128, 130, hand(1), 24); bake('arm', 'shut', 128, 130, hand(0), 24)
+for ch, col, t in (('m', 'grape', (.7, .4, 1)), ('i', 'rose', (1, .3, .4)), ('t', 'leaf', (.5, 1, .3))): bake('arm', f'block-{ch}', 64, 64, lambda ch=ch, col=col, t=t: (shell(rr(62, 62, 13), .34, col, .24, 36, 6, step=.3), cutout(words(ch.upper(), 30), 12, lamp(12, t, (.96, .96, .95)), (0, 0), 8, .5)), 40, glow=True)
+def ledge():
+    shell(rr(250, 40, 14, 0, 0), .34, 'clear', .8, 34, 5, step=.35)
+    for i in range(3): loft('dent', rrect(58, 9, 3), [(0, 0), (0, 5), (1, 6)], cream(), ((i - 1) * 76, 0), 5)
+bake('arm', 'ledge', 250, 40, ledge, 34, glow=True); note('arm', upper=UP, fore=FORE, hub=[0, 86])
+
+def bench():
+    """Something to stand on: a thick top, two drawers, a rail with tools on it"""
+    shell(rr(1180, 74, 16, 0, 0), .5, 'cart', .5, 40, 5, step=.6); loft('top', rrect(1190, 15, 5), [(0, 0), (0, 8), (2, 10)], cream(), (0, 36), 38)
+    for s in (-1, 1):
+        loft('drawer', rrect(250, 44, 7), [(0, 0), (0, 6), (2, 9)], cream(), (s * 400, -6), 34); loft('pull', rrect(74, 9, 4), [(0, 0), (0, 7), (3, 10)], hot(), (s * 400, -6), 42); screw(s * 560, -6, 9, 34); screw(s * 240, -6, 9, 34)
+    for i in range(6): rod(-172 + i * 24, -22, -172 + i * 24, 12 - (i % 3) * 6, 38, 3 + i % 2, steel() if i % 2 else copper())
+    [loft('port', disc(9), [(0, 0), (0, 5), (3, 6), (4, 2)], black(), (60 + i * 32, -6), 36) for i in range(4)]
+bake('arm', 'bench', 1190, 92, bench, 34, glow=True)
+
+# ------------------------------------------------------------ The die: six things Mit believes
+S = 132
+def die(rot, face=None):
+    """A real cube, turned for real: six pictures of it at rest and six of it falling"""
+    def build():
+        from mathutils import Euler, Matrix
+        made = []; before = set(bpy.context.scene.objects); h = S / 2
+        loft('cube', rrect(S, S, 26, 16), [(12, 0), (3.6, 3.6), (0, 12), (0, S - 12), (3.6, S - 3.6), (12, S), (14, S)], plastic('rose', .40), (0, 0), -h, 60)
+        spots = {1: [(0, 0)], 2: [(-1, 1), (1, -1)], 3: [(-1, 1), (0, 0), (1, -1)], 4: [(-1, 1), (1, 1), (-1, -1), (1, -1)], 5: [(-1, 1), (1, 1), (0, 0), (-1, -1), (1, -1)], 6: [(-1, 1), (-1, 0), (-1, -1), (1, 1), (1, 0), (1, -1)]}
+        order = [face, *[f for f in range(1, 7) if f not in (face, 7 - face)], 7 - face]; turns = [(0, 0), (90, 0), (0, 90), (0, -90), (-90, 0), (180, 0)]
+        for f, (ax, ay) in zip(order, turns):
+            for x, y in spots[f]:
+                o = loft('pip', disc(12), [(0, 0), (0, 1.5)] + arc(0, 1.5, 3, 4, 'v', 5), lamp(9, (1, .95, .9), (.97, .97, .96)), (x * 34, y * 34), h - 3.6); o.matrix_world = Euler((math.radians(ax), math.radians(ay), 0)).to_matrix().to_4x4() @ Matrix.Translation(o.location)
+        core = ball(20, steel(True), (0, 0), 0)
+        for o in set(bpy.context.scene.objects) - before: o.matrix_world = Matrix.Translation((0, 0, (h + 14) * U)) @ Euler([math.radians(v) for v in rot]).to_matrix().to_4x4() @ o.matrix_basis
+    return build
+for f in range(1, 7): bake('die', f'f{f}', 200, 200, die((0, 0, 0), f), 80, glow=True)
+for i, r in enumerate(((34, 18, 10), (58, -30, 40), (-40, 36, 70), (24, 52, 15), (-28, -44, 55), (48, 40, 80))): bake('die', f't{i}', 200, 200, die(r, i + 1), 80)
+
+# ------------------------------------------------------------ The big button
+def big(down):
+    def build():
+        z = -16 if down else 0; loft('plate', rrect(300, 300, 74, 22), [(0, 0), (0, 10)] + arc(0, 10, 9, 22, 'v', 8), cream(), (0, 0), 0)
+        for s in (-1, 1): [screw(s * 118, t * 118, 10, 21) for t in (-1, 1)]
+        loft('collar', disc(112), [(0, 0), (0, 14)] + arc(0, 14, 7, 24, 'v', 7) + arc(7, 24, 15, 10, 'h', 6), steel(), (0, 0), 20)
+        loft('cap', disc(96, 128), [(0, 0), (0, 34)] + arc(0, 34, 30, 60, 'v', 14) + [(60, 63), (80, 64)], plastic('volt', .34), (0, 0), 24 + z, 70); dome(Point(0, 0).buffer(50), 14, lamp(26, (.12, 1, .4)), z=26 + max(z, -4))
+        cutout(words('hi', 56), 4, lamp(4, (1, 1, 1), (.97, .97, .96)), (0, 0), 85 + z, 1)
+    return build
+for d in (0, 1): bake('hello', 'down' if d else 'up', 300, 300, big(d), 70, glow=True)
+
+# ------------------------------------------------------------ The scroll marker: a little car in a glass tube
+def car(col, tint):
+    def build():
+        q = rr(17, 32, 6.4); shell(q, .13, col, .12, 13, 3, z=5, step=.15, edge=0)
+        for s in (-1, 1):
+            for y in (-9, 10): loft('tyre', rrect(3.4, 7.4, 1.4), [(0, 0), (0, 6), (.6, 7)], black(), (s * 8.9, y), 2)
+            ball(1.5, lamp(120, (1, .9, .6), (.95, .9, .7)), (s * 4.6, -14), 13)
+        loft('cab', rrect(11.6, 13, 3.6), [(0, 0), (0, 4), (1.6, 7)], black(), (0, 2), 11)
+    return build
+bake('car', 'plain', 22, 34, car('volt', None), 22, glow=True)
+
+# ------------------------------------------------------------ Ten medals, one for each machine
+line = lambda p, r=2.4: LineString(p).buffer(r, 12); dot = lambda x, y, r: Point(x, y).buffer(r, 24)
+def icons():
+    ring = lambda r, w: dot(0, 0, r).difference(dot(0, 0, r - w))
+    yield 'pocket', box(-4.6, -14, 4.6, 14).union(box(-14, -4.6, 14, 4.6)).buffer(1)
+    yield 'pinball', unary_union([Polygon([(-15, -2), (-12, -8), (8, -13), (9, -9), (-11, 3)]).buffer(1.4, 12), dot(6, 6, 6.4)])
+    yield 'claw', unary_union([line([(0, 16), (0, 7)]), line([(0, 7), (-11, 0), (-11, -8), (-5, -14)]), line([(0, 7), (11, 0), (11, -8), (5, -14)]), dot(0, 7, 4.4)])
+    yield 'visor', rr(32, 21, 8).difference(rr(24, 13, 5)).union(dot(-5, 0, 3.2)).union(dot(5, 0, 3.2)).difference(box(-3, -12, 3, -6.6))
+    yield 'room', unary_union([box(-14, -14, 14, -5), box(-14, -14, -5, 5), box(-14, 8, 4, 14), box(8, -2, 14, 14), box(-2, -2, 5, 5)]).buffer(-.8).buffer(1.2)
+    yield 'specs', unary_union([rr(15, 13, 5, -9, -1).difference(rr(8.6, 6.6, 2.6, -9, -1)), rr(15, 13, 5, 9, -1).difference(rr(8.6, 6.6, 2.6, 9, -1)), line([(-3, 2), (3, 2)], 1.7)])
+    yield 'range', unary_union([ring(15.5, 4.4), dot(0, 0, 5)])
+    yield 'beat', unary_union([rr(7.4, 7.4, 1.8, x, y) for x, y in ((-10.5, 10.5), (0, 10.5), (10.5, 0), (-10.5, 0), (0, -10.5), (10.5, -10.5), (10.5, 10.5))])
+    yield 'arm', unary_union([line([(-9, -10), (-6, 9), (9, 5)], 2.8), dot(-6, 9, 4.6), box(-15, -15, -2, -10), line([(9, 5), (5, -3)], 2), line([(9, 5), (13, -3)], 2)])
+    yield 'sound', unary_union([Polygon([(-14, -5), (-8, -5), (0, -12), (0, 12), (-8, 5), (-14, 5)]).buffer(1), *[LineString([(1 + d * math.cos(t), d * math.sin(t)) for t in np.linspace(-.8, .8, 14)]).buffer(1.8) for d in (6, 12.5)]])
+    yield 'die', rr(29, 29, 7).difference(unary_union([dot(0, 0, 3), *[dot(x, y, 3) for x in (-7.4, 7.4) for y in (-7.4, 7.4)]]))
+def medal(q, won):
+    def build():
+        shell(Point(0, 0).buffer(29, 48), .20, 'volt' if won else 'milk', .12 if won else .5, 16, 3, step=.25, edge=0)
+        if won: loft('face', disc(22), [(0, 0), (0, 3), (1, 4)], hot(), (0, 0), 3); dome(Point(0, 0).buffer(12), 2, lamp(12, (.12, 1, .4)), z=3)
+        for g in parts(q): cutout(g, 6, lamp(5, (1, .96, .9), (.97, .97, .96)) if won else grey(), (0, 0), 7, .9)
+    return build
+for n, q in icons(): bake('medal', n, 60, 60, medal(q, 1), 12, glow=True); bake('medal', n + '0', 60, 60, medal(q, 0), 12)

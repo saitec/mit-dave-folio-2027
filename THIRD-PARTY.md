@@ -1,0 +1,16 @@
+# Work that belongs to other people
+
+| What | Whose | Terms |
+|---|---|---|
+| Tektur, `apps/web/app/fonts/tektur.woff2` and `packages/oven/tektur.woff2` | The Tektur project authors | SIL Open Font License, in `docs/licences/tektur.txt` |
+| Chakra Petch, `apps/web/app/fonts/chakra-*.woff2` | The Chakra Petch project authors | SIL Open Font License, in `docs/licences/chakra-petch.txt` |
+| Jersey 10, `apps/web/app/fonts/jersey.woff2` | The Soft Type project authors | SIL Open Font License, in `docs/licences/jersey.txt` |
+| Everything Mit wrote: `apps/web/content/old.json`, and the lines marked `said` in `site.ts` | Mit Dave | From mitdave.com. Not licensed for reuse |
+| Names of companies, products and universities | Their owners | Only used to say where Mit worked or what Mit built. No logos |
+| The start of `packages/oven`, the way of baking see-through pictures | Diogo Palhais, and Sai's earlier folio sites | MIT, in `packages/oven/LICENSE` |
+| Tonette, which makes the sounds | Its author | MIT |
+| Next.js, React, Playwright, TypeScript, Blender | Their authors | Their own open source licences |
+
+The machines, the medals, the pixel game, its letters and its characters were all made for this site by the code in `packages/oven` and `apps/web/games`. They're not copies of any real product or game.
+
+This repository has no licence of its own, so the default applies: please ask before reusing it.

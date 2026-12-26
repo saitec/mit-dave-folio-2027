@@ -1,0 +1,13 @@
+{
+  "name": "mit-dave-folio",
+  "private": true,
+  "workspaces": ["apps/*", "packages/check"],
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "check": "npm run types -w web && npm run build && npm run visit",
+    "visit": "node packages/check/run.mjs",
+    "screens": "npm run build && node packages/check/screens.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

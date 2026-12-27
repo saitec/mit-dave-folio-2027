@@ -21,7 +21,7 @@ export function Pull() {
     const eye = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; eye.disconnect(); for (const [ms, to] of [[500, 1], [2600, 0.62]]) t.push(window.setTimeout(() => { if (!touched.current) set(to); }, ms)); }, { threshold: 0.6 }); eye.observe(root.current!);
     return () => { eye.disconnect(); t.forEach(clearTimeout); };
   }, [calm]);
-  return <div ref={root} className="pull"><div className="deck-room"><Far><Deck o={v} /></Far></div><Rail at={v}><input type="range" min={0} max={100} value={Math.round(v * 100)} aria-label={slide} aria-valuetext={`${Math.round(v * 100)}%, ${apart.parts.length} layers`} onPointerDown={() => { touched.current = true; root.current!.dataset.held = ""; }} onPointerUp={() => { delete root.current!.dataset.held; }} onChange={(e) => { touched.current = true; const to = +e.target.value / 100; if ((to === 0 || to === 1) && to !== v) play("snap" as "tick"); set(to); }} /></Rail></div>;
+  return <div ref={root} className="pull"><div className="deck-room"><Far><Deck o={v} /></Far></div><Rail at={v}><input type="range" min={0} max={100} value={Math.round(v * 100)} aria-label={slide} aria-valuetext={`${Math.round(v * 100)}%, ${apart.parts.length} layers`} onPointerDown={() => { touched.current = true; root.current!.dataset.held = ""; }} onPointerUp={() => { delete root.current!.dataset.held; }} onKeyDown={() => { touched.current = true; }} onChange={(e) => { touched.current = true; const to = +e.target.value / 100; if ((to === 0 || to === 1) && to !== v) play("snap" as "tick"); set(to); }} /></Rail></div>;
 }
 
 /** One order, five things that look alike */

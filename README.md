@@ -1,8 +1,10 @@
 # Mit Dave
 
-Mit's personal site. Ten small see-through machines, and every one of them is a game you can finish. Each stands for a job, a project or something Mit does after work.
+**Hosted version:** <https://saitec.github.io/mit-dave-folio-2027/>
 
-![A see-through purple handheld running a small platform game](docs/screens/front-pocket-laptop-dark.jpg)
+Mit's personal site. A name in thin type, eight see-through things with working parts inside, and eight short chapters in Mit's own words. Behind it are ten small machines you can play.
+
+![The front page: the bag bounces its shirt, the headset turns its lenses, and the handheld comes apart](docs/front.gif)
 
 It's meant to replace [mitdave.com](https://mitdave.com). The case studies are carried over word for word, at the same addresses.
 
@@ -22,6 +24,32 @@ Open the address it prints. Save a file and the page changes by itself.
 
 ## What's on it
 
+The front page, top to bottom:
+
+| Part | What's there | What you can do |
+|---|---|---|
+| The name | Who Mit is, in Mit's words, and six see-through things | Press one. Its part moves, and it takes you to its chapter |
+| The handheld | A small platform game about Mit's career | Play it, or put in a cartridge |
+| 1. Hello | It started with taking things apart | Slide a bead, and the handheld comes apart |
+| 2. Sentient | Systems that get better by themselves | Pinball. Lose a ball and the table improves |
+| 3. ShopOS | "Almost right" is wrong | Pack the one that matches the order |
+| 4. The coach | Practice for hard conversations | Stop the bead as close to 1.2 seconds as you dare |
+| 5. Will it fit | Scapic and Flipkart | Fit five pieces of furniture in a small flat |
+| 6. WearableAI | AI in glasses, phone and car | Pick a model, and read what Mit says it's good at |
+| 7. Opinions | Six things Mit believes | Throw the die |
+| 8. After work | Counter-Strike, music, robots | Drive the robot arm |
+| Say hi | Email, calendar, LinkedIn | One big button that copies the address |
+
+Once the handheld has scrolled away, eight coloured keys come up along the bottom. A small grey Model 3 drives to the one you're reading.
+
+| Light | Dark |
+|---|---|
+| ![The top of the front page on white](docs/screens/front-open-laptop-light.jpg) | ![The top of the front page on black](docs/screens/front-open-laptop-dark.jpg) |
+
+### The ten machines
+
+They have a page of their own, [/play/](https://saitec.github.io/mit-dave-folio-2027/play/), and each case study has one beside it.
+
 | Machine | What you do | What it's about |
 |---|---|---|
 | Pocket | Run and jump through six levels, or put in a cartridge and start at one | Surat, New Delhi, Scapic, DePaul, ShopOS, Sentient |
@@ -37,11 +65,9 @@ Open the address it prints. Save a file and the page changes by itself.
 
 Playing also lights up the facts beside a machine. You can read them all without playing.
 
-Finish a game and a medal flies out of the machine into the strip along the bottom. A small grey Model 3 drives along that strip as you scroll, and you can drag it to get anywhere. On the long pages the machine at the top comes along beside the text, and follows what you're reading: pinball lights a bumper, the room gets one more piece with every chapter, the claw fills an order. The big numbers there come out of Mit's own text. On a phone a bar at the top does that job, and opens the list of chapters. Medals and best scores stay in your own browser.
+Finish a game and a medal flies out of the machine into the strip along the bottom. The Model 3 drives along that strip as you scroll, and you can drag it to get anywhere. On the long pages the machine at the top comes along beside the text, and follows what you're reading: pinball lights a bumper, the room gets one more piece with every chapter, the claw fills an order. The big numbers there come out of Mit's own text. On a phone a bar at the top does that job, and opens the list of chapters. Medals and best scores stay in your own browser.
 
 Win all ten and a seventh cartridge opens in the handheld. There's an older way in too, and people who had a console in the eighties will find it.
-
-There's one more button at the end. It copies Mit's email address.
 
 See every stop in [the tour](docs/tour.md).
 
@@ -51,7 +77,7 @@ See every stop in [the tour](docs/tour.md).
 apps/web/            the site
   content/           the words
   app/               the pages, and one file of styles
-  components/        the machine, the header, the strip of medals
+  components/        the icons, the chapters, the machines, the header
   games/             one file for each game
   lib/               sounds, medals, dark and light
   public/toys/       the baked pictures
@@ -65,15 +91,19 @@ docs/                screenshots, the tour, font licences
 
 | This | Go here |
 |---|---|
-| Words on the front page | `apps/web/content/site.ts`. What a machine says while you play is in its own file in `apps/web/games`, and a few small labels are in `components/Facts.tsx` |
+| Words on the front page | `apps/web/content/home.ts`. The lines in `said` are Mit's own |
+| Words on the page with the games | `apps/web/content/site.ts`. What a machine says while you play is in its own file in `apps/web/games`, and a few small labels are in `components/Facts.tsx` |
 | A case study or the About page | `apps/web/content/old.json`. These are Mit's own words, so ask first |
 | The email, LinkedIn or calendar link | `site` and `hello`, both in `site.ts` |
 | A big number on a long page, and the words under it | `big` in `site.ts`. Both have to be in that chapter already |
 | The big picture on a long page | `moments` in `site.ts` |
 | Which words are loud | Put stars around them in `site.ts`, like `*this*` |
 | The six opinions | `beliefs` in `site.ts` |
-| The order of the jobs | The sections in `app/page.tsx`, `units` for the Work page, and `order` for the "next" links. The last two are in `site.ts` |
-| Colours, sizes, spacing | `apps/web/app/globals.css` |
+| The order of the chapters | `chapters` in `home.ts`. The keys along the bottom follow |
+| The order of the jobs elsewhere | The sections in `app/play/page.tsx`, `units` for the Work page, and `order` for the "next" links. The last two are in `site.ts` |
+| Colours, sizes, spacing | `apps/web/app/globals.css`, and `app/home.css` for the front page |
+| How an icon moves | `PARTS` in `components/Icon.tsx`, and `data-move` in `app/home.css` |
+| How an icon looks | `packages/oven/icons.py`, then bake it again |
 | How a game plays | Its file in `apps/web/games` |
 | A level in the handheld | `ZONES` at the top of `games/pocket.ts` |
 | A sound | `apps/web/lib/sounds.ts` |
@@ -85,7 +115,7 @@ docs/                screenshots, the tour, font licences
 npm run check
 ```
 
-This checks the code, builds the site, then opens it in a real browser and plays all ten games until each hands over its medal. It takes a minute or two and ends with "All good." or one plain sentence about what's wrong.
+This checks the code, builds the site, then opens it in a real browser and plays all ten games until each hands over its medal, and presses every icon and key on the front page. It takes a minute or two and ends with "All good." or one plain sentence about what's wrong.
 
 If you don't have a browser for it yet:
 
@@ -97,6 +127,16 @@ If something looks different on purpose, take the pictures again and look at the
 
 ```bash
 npm run screens
+```
+
+The moving picture at the top of this page is made in two steps. The second one needs the oven, see below:
+
+```bash
+node packages/check/film.mjs
+```
+
+```bash
+oven/bin/python packages/oven/film.py
 ```
 
 ## How it goes live
@@ -138,7 +178,7 @@ Take a quick look first. This goes to `packages/oven/out` and doesn't touch the 
 oven/bin/python packages/oven/bake.py --draft claw
 ```
 
-Then the real one:
+Then the real one. Icons are called `icon-bag`, `icon-loop` and so on:
 
 ```bash
 oven/bin/python packages/oven/bake.py claw
@@ -159,7 +199,8 @@ Baking everything takes a couple of hours on a small computer. It skips whatever
 - No page has errors, scrolls sideways on a small phone, or has tiny text
 - Every link inside the site goes somewhere
 - Mit's case studies still say exactly what Mit wrote, and every quote on the front page comes from them
-- It starts dark, whatever the computer is set to. Light lasts for one visit
+- Every icon on the front page moves when you press it, and every key goes to its chapter
+- It starts light, whatever the computer is set to. Dark lasts for one visit
 - Ten medals open the seventh cartridge, and two don't
 - Scrolling past a machine with a finger never starts it
 - Look away and it lets go of every key
@@ -176,7 +217,7 @@ Baking everything takes a couple of hours on a small computer. It skips whatever
 
 ## Who can use it
 
-Every machine works with a keyboard. Press Tab to reach it. Then use the arrows, space, and sometimes shift or a number. The line of text above each machine says what just happened, and screen readers hear it too.
+Every machine works with a keyboard. Press Tab to reach it. Then use the arrows, space, and sometimes shift or a number. The line of text beside each machine says what just happened, and screen readers hear it too.
 
 On a phone the handheld and the drum machine stand upright, so the buttons are as big as a finger. You can scroll past any machine with a finger. The page only holds still once you've picked something up.
 
@@ -188,15 +229,16 @@ Read [AGENTS.md](AGENTS.md). It's short, and it has the rules that aren't obviou
 
 - **It's about a real person.** Don't make up numbers, quotes, dates or employers. The facts come from Mit's old site
 - **Lines in "I" are Mit's own.** The site talks about Mit, it doesn't talk for Mit
-- **It always starts dark.** Light is a switch, and only for that visit
-- **Green is for what you press, blue is for what answers.** The rest of the colour comes from the machines
+- **It always starts light.** Dark is a switch, and only for that visit
+- **One typeface, thin and in small letters.** Hairlines between things, and no boxes
+- **Orange is for what you press, blue is for what answers.** The rest of the colour comes from the plastic
 - **No trackers and no cookies.** There's nothing to agree to, so there's no banner
 - **No logos and no game characters.** Everything here was made for this site
 
 ## Once a month
 
 - Press every link in the last section. Calendars and profiles move
-- Check that "Now" is still true at the top of `units` in `site.ts`
+- Check that "now" is still true in `home.ts`, and at the top of `units` in `site.ts`
 - Run `npm outdated`, update, then run the checks
 
 ## What's still not perfect

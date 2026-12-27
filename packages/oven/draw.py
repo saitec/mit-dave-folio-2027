@@ -30,12 +30,12 @@ def trace(png, lo, h):
     P = [Polygon(np.stack([q[:, 1], -q[:, 0]], 1)).buffer(0) for q in measure.find_contours(a, lo) if len(q) > 60]; P = [p for p in P if p.area > 800]; f = fitter(unary_union(P), h=h)
     return [f(p).simplify(.1) for p in sorted(P, key=lambda p: -p.area)]
 def words(text, h, weight=600):
-    """Words in Tektur, the site's heading font. Outlines in it overlap, so filled ones are joined first and then the holes come out"""
+    """Words in Inter Tight, the site's typeface. Outlines in it overlap, so filled ones are joined first and then the holes come out"""
     from fontTools.ttLib import TTFont
     from fontTools.varLib.instancer import instantiateVariableFont
     from fontTools.pens.recordingPen import DecomposingRecordingPen
     from fontTools.pens.svgPathPen import SVGPathPen
-    f = instantiateVariableFont(TTFont(HERE / 'tektur.woff2'), {'wght': weight, 'wdth': 100}); G = f.getGlyphSet(); m = f.getBestCmap(); x = 0; out = []
+    f = instantiateVariableFont(TTFont(HERE / 'inter-tight.woff2'), {'wght': weight}); G = f.getGlyphSet(); m = f.getBestCmap(); x = 0; out = []
     for ch in text:
         g = G[m[ord(ch)]]; rec = DecomposingRecordingPen(G); g.draw(rec); fill, hole, one = [], [], []
         for cmd in rec.value:
@@ -45,4 +45,4 @@ def words(text, h, weight=600):
             if len(c) < 3: continue
             area = float(np.sum(c[:, 0] * np.roll(c[:, 1], -1) - np.roll(c[:, 0], -1) * c[:, 1])); (fill if area < 0 else hole).append(Polygon(c).buffer(0))
         q = unary_union(fill).difference(unary_union(hole)); out.append(aff.translate(q, x)); x += g.width
-    q = unary_union(out); a, b, c, d = q.bounds; k = h / 700; return aff.scale(aff.translate(q, -(a + c) / 2, -(b + d) / 2), k, k, origin=(0, 0)).simplify(.03) # points too close together tear the mesh
+    q = unary_union(out); a, b, c, d = q.bounds; k = h / 1490; return aff.scale(aff.translate(q, -(a + c) / 2, -(b + d) / 2), k, k, origin=(0, 0)).simplify(.03) # points too close together tear the mesh

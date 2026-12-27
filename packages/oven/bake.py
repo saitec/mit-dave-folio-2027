@@ -46,26 +46,29 @@ def tidy(ink, a, margin, name, q, scale=SCALE, solid=None):
     a = a * k; ink = ink * k[..., None]; rgb = np.where(a[..., None] > 0, ink / np.maximum(a, 1e-4)[..., None], 0)
     Image.fromarray((np.clip(np.dstack([rgb, a]), 0, 1) * 255 + .5).astype('uint8'), 'RGBA').save(OUT / f'{name}.webp', quality=q, method=6, alpha_quality=90)
 
-def bake(toy, layer, w, h, build, margin=40, shadow=True, glow=False, only_glow=False, gain_glow=1.0, **info):
-    """w, h: the thing itself, in units of the page; margin: room round it for its shadow and its light"""
+def bake(toy, layer, w, h, build, margin=40, shadow=True, glow=False, only_glow=False, gain_glow=1.0, fine=None, **info):
+    """w, h: the thing itself, in units of the page; margin: room round it for its shadow and its light; fine: more pixels and samples, for small things people see large"""
+    global SCALE, SAMPLES
     name = f'{toy}-{layer}'
     if only and not any(name.startswith(o) for o in only): return
     if not only and layer in TOYS.get(toy, {}) and all((OUT / f'{name}{e}.webp').exists() for e in ([] if only_glow else ['']) + (['-glow'] if glow or only_glow else [])): return
+    was = SCALE, SAMPLES
+    if fine and not DRAFT: SCALE, SAMPLES = fine, 40
     t = time.time(); W, H = w + margin * 2, h + margin * 2; a = None
     if not only_glow:
-        if (W, H) not in _blank: _blank[W, H] = lin(frame(W, H, None, (.955, .95, .955), 12)).mean(2, keepdims=True)
-        g = WHITE / _blank[W, H]
+        if (W, H, SCALE) not in _blank: _blank[W, H, SCALE] = lin(frame(W, H, None, (.955, .95, .955), 12)).mean(2, keepdims=True)
+        g = WHITE / _blank[W, H, SCALE]
         on_white = srgb(lin(frame(W, H, build, (.955, .95, .955), SAMPLES, shadow)) * g); on_black = srgb(lin(frame(W, H, build, (0, 0, 0), SAMPLES, shadow)) * g)
         a = np.clip((1 - (on_white - on_black).min(2) - .022) / .978, 0, 1); ink = np.clip(on_white - (1 - a)[..., None], 0, None); a = np.clip(np.maximum(a, ink.max(2)), 0, 1); a[a < .008] = 0
-        tidy(ink, a, margin, name, 88)
+        tidy(ink, a, margin, name, 80 if toy == 'icon' else 88, SCALE)
     if glow or only_glow:
         shop.LIT[0] = True; shop.PAPER[0] = (.16, .16, .165); s2 = min(SCALE, 1.5); reset(W, H, SAMPLES + 16, s2); ground(); build(); shop.LIT[0] = False; sc = bpy.context.scene
         for o in list(sc.objects):
             if o.type == 'LIGHT': bpy.data.objects.remove(o)
         n = sc.world.node_tree; n.links.clear(); b = n.nodes['Background']; b.inputs[1].default_value = 0; n.links.new(b.outputs[0], n.nodes['World Output'].inputs[0])
         c = lin(picture()) * gain_glow; c = c / (1 + .35 * c.max(2, keepdims=True)) * 1.25; ink = srgb(np.clip(c, 0, 1)); ink = np.clip(ink - .02, 0, 1); tidy(ink, ink.max(2), margin, name + '-glow', 84, s2, a)
-    TOYS.setdefault(toy, {})[layer] = dict(w=W, h=H, **({'glow': 1} if glow else {'glow': 2} if only_glow else {}), **info); save()
+    TOYS.setdefault(toy, {})[layer] = dict(w=W, h=H, **({'glow': 1} if glow else {'glow': 2} if only_glow else {}), **info); save(); SCALE, SAMPLES = was
     print(f'{name}: {time.time() - t:.0f} s', flush=True)
 def note(toy, **info): TOYS.setdefault(toy, {}).setdefault('info', {}).update(info); save()
 
-import toys  # noqa: the toys bake themselves
+import toys, icons  # noqa: they bake themselves

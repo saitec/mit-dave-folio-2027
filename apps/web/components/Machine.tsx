@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Far } from "./Far";
 import { play } from "tonette";
 import { Fx } from "@/games/fx";
 import type { Game, IO, Key, Pen, World } from "@/games/kit";
@@ -36,7 +37,7 @@ export function Machine({ name, label, hint, w, h, tall, eager, className = "", 
     <div className={`machine ${className}`} style={{ "--ar": w / h, ...(tall && { "--ar-tall": tall.w / tall.h }), ...(share && { viewTransitionName: share }) } as React.CSSProperties}>
       <p className="says" id={`${name}-says`} aria-live="off"><span key={line}>{line}</span>{!!top && <b className="best">Best {top.toLocaleString("en")}{unit}</b>}</p>
       <div ref={root} className="stage" tabIndex={0} role="application" aria-label={label} aria-describedby={`${name}-says`} data-machine={name}>
-        <picture>{tall && <source media={PHONE} srcSet={asset(`/toys/${name}-still-tall.webp`)} />}<img src={asset(`/toys/${name}.webp`)} alt="" draggable={false} width={w} height={h} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} /></picture>
+        <Far now={eager}><picture>{tall && <source media={PHONE} srcSet={asset(`/toys/${name}-still-tall.webp`)} />}<img src={asset(`/toys/${name}.webp`)} alt="" draggable={false} width={w} height={h} fetchPriority={eager ? "high" : undefined} /></picture></Far>
         <canvas ref={canvas} width={2} height={2} aria-hidden />{children}
       </div>
     </div>

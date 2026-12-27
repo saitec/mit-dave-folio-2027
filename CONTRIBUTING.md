@@ -2,9 +2,9 @@
 
 ## Change some words, without installing anything
 
-1. Open `apps/web/content/site.ts` on GitHub
+1. Open `apps/web/content/home.ts` on GitHub. That's the front page. The games and the rest are in `site.ts`
 2. Press the pencil
-3. Change the words between the quotes. Leave the quotes and commas alone
+3. Change the words between the quotes. Leave the quotes and commas alone, and leave every line in `said` as it is: Mit wrote those
 4. Press **Commit changes**, pick **Create a new branch**, and open the pull request
 5. Wait for the green tick, then press **Merge**
 
@@ -30,9 +30,11 @@ Push the branch and open a pull request.
 
 ## Common jobs
 
-**A new job for Mit.** Add an entry at the top of `units` in `site.ts`, and change "Now" on the one below. A new job needs a machine: use one that's there until you've made one. Change the first line in `hero` too. Then add its section to `app/page.tsx`, its address to `order` in `site.ts`, its page to `old.json` in Mit's own words, and its number to `NUM` in `app/work/page.tsx`. `npm run check` tells you what you forgot.
+**A new job for Mit.** Add an entry at the top of `units` in `site.ts`, and change "Now" on the one below. A new job needs a machine: use one that's there until you've made one. Change `role` and the first list in `home.ts` too. Then add its section to `app/play/page.tsx`, its address to `order` in `site.ts`, its page to `old.json` in Mit's own words, and its number to `NUM` in `app/work/page.tsx`. `npm run check` tells you what you forgot.
 
-**A new line in Mit's voice.** Get it from Mit. Don't write it.
+**A new line in Mit's voice.** Get it from Mit. Don't write it. If it comes from the old pages, copy it exactly: a check looks it up in `old.json`.
+
+**A new icon.** Draw it in `packages/oven/icons.py`: the case first, then one picture for each part that moves. About 200 units across, one colour of plastic, cream and steel inside, one orange thing. Bake a draft and look at it on white and on black. Then add its parts to `PARTS` in `components/Icon.tsx`, and give the part that moves a `data-move` in `app/home.css`. It needs a key for the bottom bar too, at the end of `icons.py`.
 
 **A level in the handheld.** Each level in `games/pocket.ts` has two rows of thirty characters. `g` is how high the ground is, and 0 is a hole. `o` is what stands on it: `b` a bug, `c` a coin, `P` the piece. Holes wider than three can't be jumped, and a bug right after a hole isn't fair. The checks make the machine finish the level alone, so you'll know.
 
@@ -46,7 +48,7 @@ Push the branch and open a pull request.
 
 - Is every fact about Mit true, and does it come from Mit?
 - Try the game with only the keyboard, then with a finger
-- Look at it light too
+- Look at it in the dark too
 - Read the words out loud. If you wouldn't say it, change it
 
 ## You see this, do that

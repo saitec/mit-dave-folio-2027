@@ -5,7 +5,7 @@
  */
 export const site = {
   name: "Mit Dave", url: "https://mitdave.com", title: "Mit Dave",
-  description: "Mit Dave builds intelligent systems that feel natural to use. More than nine years of AI, XR and human-centered design, as ten small machines you can play.",
+  description: "Mit Dave builds intelligent systems that feel natural to use. More than nine years of AI, XR and human-centered design, as small see-through machines you can play.",
   email: "mitdave95@gmail.com", linkedin: "https://www.linkedin.com/in/mitdave95/", calendar: "https://calendly.com/mitdave95/30min",
 };
 
@@ -18,10 +18,10 @@ export const words = { next: "Next flat",
 };
 
 export const hero = {
-  title: "I build intelligent systems that feel natural to use.",
-  lede: "Mit is a *Staff AI Engineer* at *Sentient* [pinball]. Before that: *AR* [room], *VR* [visor] and *shopping* [claw]. On the side: *glasses* [specs] and *a lot of games*. So this site is *ten machines*, and all of them work.",
+  title: "I build intelligent systems that feel natural to use.", games: "Ten machines",
+  lede: "Mit is a *Staff AI Engineer* at *Sentient* [pinball]. Before that: *AR* [room], *VR* [visor] and *shopping* [claw]. On the side: *glasses* [specs] and *a lot of games*. So here are *ten machines*, and all of them work.",
   label: "A see-through handheld console with a small game about Mit's career. Left and right to walk, space to jump.",
-  hint: "Six levels, from a student project to now. Press the green button.",
+  hint: "Six levels, from a student project to now. Press the orange button.",
   keys: [["←", "→"], "walk", ["space"], "jump", ["shift"], "run"] as (string | string[])[],
   rack: "Or put in a cartridge", carts: [["Surat", "2015"], ["New Delhi", "XR"], ["Scapic", "2018"], ["DePaul", "2021"], ["ShopOS", "2024"], ["Sentient", "Now"]] as [string, string][],
   seventh: "Seventh cartridge", locked: "Win all ten medals to open the seventh.", open: "The seventh is open.",
@@ -123,7 +123,7 @@ export const beliefs = {
   ],
 };
 
-export const hello = { title: "Say hi", text: "The button copies Mit's email address.", label: "A big green button. Press it to copy Mit's email address.", hint: "mitdave95@gmail.com", copied: "Copied. Paste it into an email.", failed: "Your browser wouldn't copy it. It's mitdave95@gmail.com.", links: [["Write an email", "mailto:mitdave95@gmail.com"], ["Book 30 minutes", "https://calendly.com/mitdave95/30min"], ["LinkedIn", "https://www.linkedin.com/in/mitdave95/"]] };
+export const hello = { title: "Say hi", text: "The button copies Mit's email address.", label: "A big orange button. Press it to copy Mit's email address.", hint: "mitdave95@gmail.com", copied: "Copied. Paste it into an email.", failed: "Your browser wouldn't copy it. It's mitdave95@gmail.com.", links: [["Write an email", "mailto:mitdave95@gmail.com"], ["Book 30 minutes", "https://calendly.com/mitdave95/30min"], ["LinkedIn", "https://www.linkedin.com/in/mitdave95/"]] };
 /** The six names come from Mit's own list of what came together at Sentient */
 export const apart = {
   title: "It started with taking things apart", text: "At five it was computers. This one comes apart too, into the six things Mit says all came together at Sentient.",

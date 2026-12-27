@@ -1,6 +1,6 @@
 # For agents
 
-A static Next.js site about a real person: ten playable machines and five case studies. No server, no keys, no database.
+A static Next.js site about a real person: a front page of eight chapters, ten playable machines and five case studies. No server, no keys, no database.
 
 ## Commands
 
@@ -11,31 +11,40 @@ A static Next.js site about a real person: ten playable machines and five case s
 
 ## Where things are
 
-- Front page words: `apps/web/content/site.ts`. Mit's own pages: `content/old.json`, word for word
+- Front page: words in `apps/web/content/home.ts`, styles in `app/home.css`, chapters in `components/Chapter.tsx`, things to try in `components/Figures.tsx`, the bar of keys in `components/Keys.tsx`
+- `components/Icon.tsx` puts baked parts in their case and names how each one moves. `lib/turns.ts` lets them play one at a time
+- `/play/` is all ten games, with words from `content/site.ts`. Mit's own pages: `content/old.json`, word for word
 - `components/Machine.tsx` loads a machine's pictures, runs its game, and passes on pointer, keys and theme. `games/*.ts` is one game each. `games/kit.ts` says what a game is
 - Games talk to the page with `io.tell("fact:1")`. `useTell` in `Machine.tsx` listens, `ask(name, what)` talks back. `components/Facts.tsx` is the facts beside each machine
 - `games/fx.ts` is sparks, rings, shake and the short freeze. Use it through `io`
 - `lib/toys.json` holds sizes and positions. The oven writes it, never you
-- Looks: `packages/oven/toys.py`. Units are page pixels, (0, 0) is the middle, y goes up. The games use the same units
+- Looks: `packages/oven/toys.py` for machines, `icons.py` for icons, keys and rails. Units are page pixels, (0, 0) is the middle, y goes up. The games use the same units
 
 ## Never
 
 - Invent anything about Mit: numbers, dates, quotes, employers. Lines in "I" have to be Mit's own
 - Edit `old.json` unless Mit asked
-- Use company logos, real product designs or characters from other games. The one exception is the car on the bottom strip: Sai asked for a grey Tesla Model 3 from before 2024. It has no badge, and it stays that way
+- Copy pictures, cursors or icons from other sites, Sai's own included, unless there's a licence for them
+- Use company logos, real product designs or characters from other games. The one exception is the car along the bottom: Sai asked for a grey Tesla Model 3 from before 2024. It has no badge, and it stays that way
 - Add a tracker, a cookie, a form or a package without asking
 - Force-push `main`, or weaken a check to make it pass
 
 ## The look
 
-- Precise little hardware: see-through coloured plastic, cream and steel parts, green for the thing you press, coloured shadows, something real inside. No empty boxes and no flat drawings
-- Near black with small dots, green for what you press, a little blue for what answers. No gradients and no coloured sections. Every visit starts dark, whatever the computer prefers. Light lasts one visit
-- Headings are Tektur, reading is Chakra Petch, scores and the email are Jersey 10. Never a pixel font whose 5 looks like an 8: the email has a 5 in it
-- Each section has its own layout and its own kind of facts. Don't make two the same
+- Precise little hardware: see-through coloured plastic, cream and steel parts, orange for the thing you press, coloured shadows, something real inside. No empty boxes and no flat drawings
+- White paper or solid black, hairlines, lots of room. The plastic brings the colour. Orange for what you press, a little blue for what answers. No coloured sections. Every visit starts light, whatever the computer prefers. Dark lasts one visit
+- One typeface, Inter Tight. Headings are thin (250) and in small letters, by CSS. Jersey 10 only on the little screens
+- On the front page every chapter has the same three columns and its own thing to try. On `/play/` each section has its own layout. Don't make two the same
 - Short, spoken, a bit dry. No long dashes, no hype, no all-capital labels. The dots on the little screens are the exception
 
 ## Tricky parts
 
+- `said` in `home.ts` is Mit's text and a check looks up every line. Titles, notes and rows never say "I"
+- An icon's parts are placed in units from `icons.py`. Move a part there and you move it in `PARTS` too
+- CSS can't use `asset()`. Pictures it needs come in as `--pill-…` from `app/layout.tsx`
+- `Far` holds pictures back until they are nearly on screen, because `loading="lazy"` starts too early. The first screen has a weight limit in the checks
+- `--go` runs from 0 to 1 and overshoots. A part that mustn't leave its case needs room for that
+- Only `/play/`, Work, About and the case studies have the road with the medals. The front page has the keys
 - Every file path goes through `asset()` and links through `BASE`. The site lives in a folder on GitHub Pages
 - A machine shows itself off once. Until somebody touches it `w.mine` is false: no sound, no medal. Don't call `play()` in a game, use `io.sound`
 - Text in `site.ts` is quiet with loud facts: `*this*` is loud, `[pinball]` puts a small machine in the line. `components/Rich.tsx` draws it, `stills.py` makes the small pictures

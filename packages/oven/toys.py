@@ -33,7 +33,7 @@ def button(outline, h, m, at=(0, 0), z=0, r=5): return loft('button', outline, [
 def print_(text, size, at, z, m=None, h=1.2): return cutout(aff.translate(words(text, size), 0, 0), h, m or black(), at, z, .3)
 def paint(name, c, rough=.3): return mat(name, Base_Color=c, Roughness=rough, Coat_Weight=.5, Coat_Roughness=.08)
 def cream(): return paint('cream', (.74, .73, .70), .38)
-def hot(): return paint('hot', (.03, .78, .20)) # the green of everything you press
+def hot(): return paint('hot', (.90, .20, .008)) # the orange of everything you press or that moves for you
 def grey(): return paint('grey', (.30, .30, .32), .4)
 def capsule(a, b, r): return LineString([a, b]).buffer(r, 32)
 def pts(a, d=1): return [[round(float(v), d) for v in p] for p in a]
@@ -52,7 +52,7 @@ def chip(w, h, at, z=9, legs=5):
 # ------------------------------------------------------------ The handheld. A real screen goes in the window; the page draws the game on it
 SW, SH = 456, 264
 def pocket():
-    shell(rr(900, 440, 96), 1.0, 'grape', .52, 46, 6)
+    shell(rr(900, 440, 96), 1.0, 'clear', .5, 46, 6)
     # behind the plastic: a board, a battery, a speaker, and the wires between them
     board(196, 300, (-326, 0)); board(196, 300, (326, 0)); cu = copper()
     for i in range(7): wire([(-410 + i * 9, -128), (-404 + i * 9, -60 - i * 4), (-372 + i * 4, -30 - i * 5), (-250, -40 - i * 7)], cu, 1.1, 10)
@@ -79,10 +79,10 @@ def fire(letter, col, glow_):
     def build():
         button(disc(38), 24, plastic(col, .3), (0, 0), 16, 9); dome(Point(0, 0).buffer(13), 7, lamp(60, glow_), (0, 0), 14); print_(letter, 30, (0, 0), 40.5, lamp(4, (1, 1, 1), (.95, .95, .94)))
     return build
-bake('pocket', 'a', 78, 78, fire('a', 'volt', (.2, 1, .45)), 56, glow=True); bake('pocket', 'b', 78, 78, fire('b', 'sky', (.35, .6, 1)), 56, glow=True)
+bake('pocket', 'a', 78, 78, fire('a', 'orange', (1, .45, .1)), 56, glow=True); bake('pocket', 'b', 78, 78, fire('b', 'purple', (.6, .3, 1)), 56, glow=True)
 def tall():
     # the same handheld for phones, stood up
-    shell(rr(560, 860, 96), 1.0, 'grape', .52, 46, 6); board(480, 400, (0, -206)); cu = copper()
+    shell(rr(560, 860, 96), 1.0, 'clear', .5, 46, 6); board(480, 400, (0, -206)); cu = copper()
     for i in range(7): wire([(-226, -60 - i * 9), (-190 + i * 3, -64 - i * 9), (-120 + i * 4, -80 - i * 12), (-60, -90 - i * 12), (20, -90 - i * 12)], cu, 1.4, 10)
     for i in range(5): wire([(226 - i * 8, -396), (226 - i * 8, -330 + i * 5), (180 - i * 6, -300 + i * 5), (120 - i * 6, -300)], cu, 1.4, 10)
     chip(54, 40, (52, -96), legs=6); chip(34, 30, (-196, -354), legs=4); grille(11, 5, 13, 3.6, (150, -356))
@@ -103,7 +103,7 @@ def cart(col):
     return build
 for i, col in enumerate(('tang', 'sun', 'cart', 'leaf', 'rose', 'grape')): bake('cart', str(i), 118, 128, cart(col), 34, glow=True)
 # The same handheld taken apart, one sheet at a time, for the page to pull up and down
-def x_shell(): shell(rr(900, 440, 96), 1.0, 'grape', .52, 46, 6); [screw(x, y, 13, 6) for x, y in ((-398, 168), (398, 168), (-398, -168), (398, -168))]
+def x_shell(): shell(rr(900, 440, 96), 1.0, 'clear', .5, 46, 6); [screw(x, y, 13, 6) for x, y in ((-398, 168), (398, 168), (-398, -168), (398, -168))]
 def x_board():
     q = rr(800, 340, 40).difference(unary_union([Point(x, y).buffer(16) for x in (-370, 370) for y in (-140, 140)])); cutout(q, 5, paint('board', (.02, .16, .13), .45), (0, 0), 4, .6); cu = copper()
     for i in range(9): wire([(-350 + i * 9, -110), (-344 + i * 9, -40 - i * 4), (-240 + i * 4, 10 - i * 7), (-70, 14 - i * 7)], cu, 1.2, 10); wire([(70, 14 - i * 7), (200 - i * 4, 14 - i * 7), (300 + i * 5, 60 - i * 8), (344 - i * 5, 130)], cu, 1.2, 10)
@@ -415,7 +415,7 @@ def big(down):
         z = -16 if down else 0; loft('plate', rrect(300, 300, 74, 22), [(0, 0), (0, 10)] + arc(0, 10, 9, 22, 'v', 8), cream(), (0, 0), 0)
         for s in (-1, 1): [screw(s * 118, t * 118, 10, 21) for t in (-1, 1)]
         loft('collar', disc(112), [(0, 0), (0, 14)] + arc(0, 14, 7, 24, 'v', 7) + arc(7, 24, 15, 10, 'h', 6), steel(), (0, 0), 20)
-        loft('cap', disc(96, 128), [(0, 0), (0, 34)] + arc(0, 34, 30, 60, 'v', 14) + [(60, 63), (80, 64)], plastic('volt', .34), (0, 0), 24 + z, 70); dome(Point(0, 0).buffer(50), 14, lamp(26, (.12, 1, .4)), z=26 + max(z, -4))
+        loft('cap', disc(96, 128), [(0, 0), (0, 34)] + arc(0, 34, 30, 60, 'v', 14) + [(60, 63), (80, 64)], plastic('orange', .34), (0, 0), 24 + z, 70); dome(Point(0, 0).buffer(50), 14, lamp(26, (1, .42, .1)), z=26 + max(z, -4))
         cutout(words('hi', 56), 4, lamp(4, (1, 1, 1), (.97, .97, .96)), (0, 0), 85 + z, 1)
     return build
 for d in (0, 1): bake('hello', 'down' if d else 'up', 300, 300, big(d), 70, glow=True)
@@ -474,8 +474,8 @@ def icons():
     yield 'die', rr(29, 29, 7).difference(unary_union([dot(0, 0, 3), *[dot(x, y, 3) for x in (-7.4, 7.4) for y in (-7.4, 7.4)]]))
 def medal(q, won):
     def build():
-        shell(Point(0, 0).buffer(29, 48), .20, 'volt' if won else 'milk', .12 if won else .5, 16, 3, step=.25, edge=0)
-        if won: loft('face', disc(22), [(0, 0), (0, 3), (1, 4)], hot(), (0, 0), 3); dome(Point(0, 0).buffer(12), 2, lamp(12, (.12, 1, .4)), z=3)
+        shell(Point(0, 0).buffer(29, 48), .20, 'orange' if won else 'milk', .12 if won else .5, 16, 3, step=.25, edge=0)
+        if won: loft('face', disc(22), [(0, 0), (0, 3), (1, 4)], hot(), (0, 0), 3); dome(Point(0, 0).buffer(12), 2, lamp(12, (1, .5, .15)), z=3)
         for g in parts(q): cutout(g, 6, lamp(5, (1, .96, .9), (.97, .97, .96)) if won else grey(), (0, 0), 7, .9)
     return build
 for n, q in icons(): bake('medal', n, 60, 60, medal(q, 1), 12, glow=True); bake('medal', n + '0', 60, 60, medal(q, 0), 12)

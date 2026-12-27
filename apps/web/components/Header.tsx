@@ -5,6 +5,7 @@ import { play, useMuted } from "tonette";
 import { asset, BASE } from "@/lib/asset";
 import { info, layers } from "@/lib/machines";
 import { setTheme, useTheme } from "@/lib/theme";
+import { intro, nav } from "@/content/home";
 import { site, words } from "@/content/site";
 
 /** The switch by the light: the same see-through plastic, moved by CSS. */
@@ -27,12 +28,11 @@ function Sound() {
   const [muted, setMuted] = useMuted();
   return <button type="button" className="hear" role="switch" aria-checked={!muted} aria-label={words.header.sound} onClick={() => setMuted(!muted)}><img src={asset(`/toys/medal-sound${muted ? "0" : ""}.webp`)} alt="" width={84} height={84} /></button>;
 }
-export function Header() {
+export function Header({ home }: { home?: boolean }) {
   return (
     <header className="top">
-      <a className="name" href={`${BASE}/`}>{site.name}</a>
-      <nav aria-label={words.header.nav}><a href={`${BASE}/work/`}>{words.header.work}</a><a href={`${BASE}/about/`}>{words.header.about}</a><a href={`${BASE}/#hello`}>{words.header.hello}</a></nav>
-      <div className="switches"><Sound /><Lights /></div>
+      {home ? <p className="name">{intro.city}</p> : <a className="name" href={`${BASE}/`}>{site.name}</a>}
+      <div className="switches"><nav aria-label={words.header.nav}><a href={`${BASE}/play/`}>{nav.play}</a><a href={`${BASE}/work/`}>{nav.work}</a><a href={`${BASE}/about/`}>{nav.about}</a><a href={`${BASE}/#hi`}>{nav.hi}</a></nav><Sound /><Lights /></div>
     </header>
   );
 }

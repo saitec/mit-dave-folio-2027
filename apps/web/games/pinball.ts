@@ -19,7 +19,7 @@ export const pinball: Make = (io) => {
   let balls: Ball[] = [], waiting = true, pull = 0, held = false, lost = 0, score = 0, shown = 0, peg = 0, robot = false, combo = 0, since = 9, big = "", bigAt = 0, t = 0, multi = false, B: Ball, five = false, won = false, final = false, chap = -1;
   const hit = new Set<number>(), lamps = I.bumps.map(() => new Lamp(0.28, 3)), pops = I.bumps.map(() => new Spring(0, 900, 24)), rod = new Spring(0, 900, 30), grow = new Spring(LONG[0], 120, 11);
   const flips = [{ a: REST, was: REST, up: false, side: 1 }, { a: REST, was: REST, up: false, side: -1 }], fingers = new Map<number, 0 | 1 | "rod">();
-  let hush = 0; const line = (s: string, keep = 0) => { if (!keep && t < hush) return; hush = t + keep; io.say(s); }; // the big lines get three seconds to be read
+  let hush = 0, grip = 0; const line = (s: string, keep = 0) => { if (!keep && t < hush) return; hush = t + keep; io.say(s); }; // the big lines get three seconds to be read
   const fresh = (): Ball => ({ x: home[0], y: home[1], vx: 0, vy: 0, inside: false, stuck: 0, trail: [] });
   const burst = (x: number, y: number, n: number, col: string | string[], o = {}) => io.burst(x, y + OFF, n, col, o), shout = (s: string, sec = 1.5) => { big = s; bigAt = sec; };
   const back = () => { balls = [fresh()]; waiting = true; pull = 0; held = false; combo = 0; multi = false; peg = lost > 2 ? 1 : 0; flips.forEach((f) => { f.up = false; }); fingers.clear(); }; back(); B = balls[0];
@@ -72,7 +72,8 @@ export const pinball: Make = (io) => {
     size: { w: 600, h: 1000 },
     step(dt, w) {
       t += dt; since += dt; bigAt -= dt; if (held && waiting) { pull = min(1, pull + dt * 1.5); rod.x = rod.to = pull; if (pull === 1 && !w.calm) io.shake(0.8); } shown += Math.ceil((score - shown) * min(1, dt * 14)); if (shown > score) shown = score;
-      if (robot) flips.forEach((f, i) => { const q = balls[0]; f.up = q.y < -205 && q.y > -300 && (i ? q.x >= -20 && q.x < 80 : q.x < -20 && q.x > -120); });
+      if (robot) grip = grip > 0.7 ? -0.3 : grip < 0 ? min(0, grip + dt) : flips.some((f) => f.up) ? grip + dt : 0; // a ball can lie on a flipper that's held up, so it lets go now and then
+      if (robot) flips.forEach((f, i) => { const q = balls[0]; f.up = grip >= 0 && q.y < -205 && q.y > -300 && (i ? q.x >= -20 && q.x < 80 : q.x < -20 && q.x > -120); });
       for (const b of balls) { b.trail.unshift([b.x, b.y]); b.trail.length = min(b.trail.length, 7); }
       for (let i = 0; i < 10; i++) live(dt / 10);
       const s = [rod.step(dt, w.calm), grow.step(dt, w.calm), ...lamps.map((l: Lamp) => l.step(dt)), ...pops.map((q: Spring) => q.step(dt, w.calm))].some(Boolean); return s || !waiting || held || bigAt > 0 || shown !== score || flips.some((f) => f.a > REST + 0.01);
